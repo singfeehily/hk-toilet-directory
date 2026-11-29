@@ -59,6 +59,9 @@
 
         /* 全屏地圖底層 */
         #map { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; }
+        [data-theme="dark"] .leaflet-tile-pane {
+            filter: invert(100%) hue-rotate(180deg) brightness(95%) contrast(90%);
+        }
 
         /* 隱藏預設 Routing 文字框，改由自訂橫幅顯示 */
         .leaflet-routing-container { display: none !important; }
@@ -906,31 +909,16 @@
         function applyTheme() {
             document.documentElement.setAttribute('data-theme', isDarkMode ? 'dark' : 'light');
             document.getElementById('themeToggleBtn').textContent = isDarkMode ? '☀️' : '🌙';
-            if (map) {
-                if (isDarkMode) {
-                    if (map.hasLayer(tileLayerLight)) map.removeLayer(tileLayerLight);
-                    tileLayerDark.addTo(map);
-                } else {
-                    if (map.hasLayer(tileLayerDark)) map.removeLayer(tileLayerDark);
-                    tileLayerLight.addTo(map);
-                }
-            }
         }
 
         function initMap() {
             map = L.map('map', { zoomControl: false, tap: true }).setView([22.3193, 114.1694], 12);
 
-            // 使用更乾淨現代的 CartoDB Voyager / Dark Matter 底圖
-            tileLayerLight = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-                attribution: '&copy; OpenStreetMap &copy; CARTO',
-                subdomains: 'abcd',
-                maxZoom: 20
-            });
-            tileLayerDark = L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-                attribution: '&copy; OpenStreetMap &copy; CARTO',
-                subdomains: 'abcd',
-                maxZoom: 20
-            });
+            // 使用完全免費、免 API Key 的 OpenStreetMap 底圖（深色模式由 CSS 濾鏡自動切換）
+            L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; OpenStreetMap contributors',
+                maxZoom: 19
+            }).addTo(map);
 
             applyTheme();
 
