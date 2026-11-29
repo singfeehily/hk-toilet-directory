@@ -1,0 +1,62 @@
+name: 每月自動更新政府廁所及康體資料庫
+
+on:
+  schedule:
+    # 每月 1 號香港時間早上 08:00 自動執行 (UTC 00:00)
+    - cron: '0 0 1 * *'
+  # 允許在 GitHub Actions 頁面手動撳掣即時測試
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  # 食環署公廁 XML（如將來政府更改連結，只需在此修改）
+  FEHD_XML_URL: "https://www.fehd.gov.hk/tc_chi/map/toilet/fehd_map_toilet_c.xml"
+  # 康文署體育館 JSON
+  LCSD_JSON_URL: "https://www.lcsd.gov.hk/datagovhk/facility/facility-sc.json"
+
+jobs:
+  update-data:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 1. 檢出專案檔案
+        uses: actions/checkout@v4
+
+      - name: 2. 下載並驗證食環署公廁資料 (toilets.xml)
+        run: |
+          echo "正在下載食環署公廁 XML..."
+          if curl -fsSL --retry 3 --max-time 30 "$FEHD_XML_URL" -o toilets.xml.tmp; then
+            python3 -c "import xml.etree.ElementTree as ET; maps = ET.parse('toilets.xml.tmp').getroot().findall('.//map'); assert len(maps) > 100, f'筆數異常: {len(maps)}'; print(f'✅ toilets.xml 驗證通過，共 {len(maps)} 筆')"
+            mv toilets.xml.tmp toilets.xml
+          else
+            echo "⚠️ 無法從 FEHD_XML_URL 下載，保留現有 toilets.xml（請核對 DATA.GOV.HK 最新連結）"
+            rm -f toilets.xml.tmp
+          fi
+
+      - name: 3. 下載並驗證康文署體育館資料 (facility-sc.json)
+        run: |
+          echo "正在下載康文署體育館 JSON..."
+          if curl -fsSL --retry 3 --max-time 30 "$LCSD_JSON_URL" -o facility-sc.json.tmp; then
+            python3 -c "import json; d = json.load(open('facility-sc.json.tmp', encoding='utf-8')); assert isinstance(d, list) and len(d) > 50, f'筆數異常: {len(d)}'; print(f'✅ facility-sc.json 驗證通過，共 {len(d)} 筆')"
+            mv facility-sc.json.tmp facility-sc.json
+          else
+            echo "⚠️ 無法從 LCSD_JSON_URL 下載，保留現有 facility-sc.json"
+            rm -f facility-sc.json.tmp
+          fi
+
+      - name: 4. 如有更新則自動 Commit 及 Push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          if git diff --quiet toilets.xml facility-sc.json; then
+            echo "ℹ️ 政府資料庫與現有檔案一致，無需更新。"
+          else
+            DATE_STR=$(date -u -d "+8 hours" +"%Y-%m-%d")
+            git add toilets.xml facility-sc.json
+            git commit -m "chore: 自動更新政府資料庫 ($DATE_STR)"
+            git push
+            echo "🚀 已成功推送最新政府資料庫並觸發 GitHub Pages 更新！"
+          fi
