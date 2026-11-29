@@ -485,15 +485,18 @@
                             // 🛡️ 去重：若已存在於 malls.json 精選庫或鄰近重複點位則跳過
                             if (isDuplicateMall(center.lat, center.lng, rawName)) return;
 
-                            let addr = props['addr:full'] || '';
+                            const patch = mallFloorsPatch[rawName] || null;
+                            let addr = (patch && patch.address) ? patch.address : (props['addr:full'] || '');
                             if (!addr) {
                                 const street = props['addr:street:zh'] || props['addr:street'] || props['addr:place'] || '';
                                 const num = props['addr:housenumber'] || '';
-                                addr = street ? (street + (num ? ' ' + num : '')) : '商場公用洗手間（OpenStreetMap 標記）';
+                                addr = street ? (street + (num ? ' ' + num : '')) : '';
                             }
 
-                            const patch = mallFloorsPatch[rawName] || null;
                             const district = (patch && patch.district) ? patch.district : inferDistrict(rawName + " " + addr + " " + (props['addr:city'] || ''), center.lat, center.lng);
+                            if (!addr) {
+                                addr = (district && district !== '其他') ? `${district}（請參考地圖位置）` : '請參考地圖位置';
+                            }
                             const accessible = (patch && typeof patch.accessible === 'boolean') ? patch.accessible : (props.wheelchair === "yes" || props['toilets:wheelchair'] === "yes");
                             const babyCare = (patch && typeof patch.babyCare === 'boolean') ? patch.babyCare : (props.baby_feeding === "yes" || props.diaper === "yes" || props.changing_table === "yes");
                             const hours = props.opening_hours === "24/7" ? "24小時" : (props.opening_hours || "約 07:00 - 23:00（以商場為準）");
@@ -672,16 +675,19 @@
                                 finalType = "商場";
                             }
 
-                            const finalName = rawName ? rawName.trim() : (finalType === "公廁" ? "公廁（地圖標記）" : "社區/公園洗手間");
+                            const finalName = rawName ? rawName.trim() : (finalType === "公廁" ? "公廁" : "社區/公園洗手間");
 
                             let finalAddr = props['addr:full'] || "";
                             if (!finalAddr) {
-                                const street = props['addr:street'] || props['addr:place'] || "";
+                                const street = props['addr:street:zh'] || props['addr:street'] || props['addr:place'] || "";
                                 const houseNum = props['addr:housenumber'] || "";
-                                finalAddr = street ? (street + (houseNum ? " " + houseNum : "")) : "群眾地圖標記點位";
+                                finalAddr = street ? (street + (houseNum ? " " + houseNum : "")) : "";
                             }
 
                             const inferredDistrict = inferDistrict(finalName + " " + finalAddr + " " + (props['addr:city'] || ""), lat, lng);
+                            if (!finalAddr) {
+                                finalAddr = (inferredDistrict && inferredDistrict !== '其他') ? `${inferredDistrict}（請參考地圖位置）` : "請參考地圖位置";
+                            }
 
                             let floorInfo = props.level ? (props.level + " 樓") : extractFloor(finalAddr, finalName);
                             let extraRemark = "";
@@ -702,7 +708,7 @@
                                 hours: props.opening_hours === "24/7" ? "24小時" : (props.opening_hours || "開放時間以現場為準"),
                                 type: finalType,
                                 babyCare: babyCare,
-                                remarks: extraRemark ? extraRemark.trim() : "OpenStreetMap 補充數據",
+                                remarks: extraRemark ? extraRemark.trim() : "",
                                 floor: floorInfo,
                                 distance: null,
                                 isRecommended: checkIsRecommended(finalName, finalType, babyCare)
