@@ -1,0 +1,1241 @@
+{
+  "西寶城": {
+    "district": "中西區",
+    "floors": "地下高層(UG)、1樓、2樓",
+    "babyCare": true,
+    "accessible": true,
+    "remarks": "港鐵香港大學站C2出口直達，1樓及2樓較乾淨"
+  },
+  "金鐘廊": {
+    "district": "中西區",
+    "floors": "1樓(LAB Concept附近)",
+    "babyCare": false,
+    "accessible": true,
+    "remarks": "金鐘站上蓋，人流較多，建議行過太古廣場更企理"
+  },
+  "無限極廣場": {
+    "district": "中西區",
+    "floors": "1樓、2樓",
+    "babyCare": false,
+    "accessible": true,
+    "remarks": "上環站E出口直達，商場層洗手間企理"
+  },
+  "石塘坊": {
+    "district": "中西區",
+    "floors": "地下、1樓",
+    "babyCare": false,
+    "accessible": true,
+    "remarks": "西環區小型翻新商場，環境尚算企理"
+  },
+  "皇室堡": {
+    "district": "灣仔區",
+    "floors": "地下、2樓、4樓、6樓、8樓、10樓、15樓",
+    "babyCare": true,
+    "accessible": true,
+    "remarks": "銅鑼灣親子友善商場，4樓及高層較少人排隊"
+  },
+  "Fashion Walk": {
+    "district": "灣仔區",
+    "floors": "1樓（記利佐治街主商場）",
+    "babyCare": true,
+    "accessible": true,
+    "remarks": "銅鑼灣百德新街一帶應急之選，設育嬰室"
+  },
+  "銅鑼灣廣場": {
+    "district": "灣仔區",
+    "floors": "一期及二期多層設有",
+    "babyCare": false,
+    "accessible": true,
+    "remarks": "銅鑼灣站B出口直達，一期高層相對少人"
+  },
+  "囍匯": {
+    "district": "灣仔區",
+    "floors": "地庫B1、1樓",
+    "babyCare": true,
+    "accessible": true,
+    "remarks": "利東街一帶最乾淨商場洗手間，灣仔站D出口直達"
+  },
+  "會展廣場商場": {
+    "district": "灣仔區",
+    "floors": "1樓、2樓",
+    "babyCare": true,
+    "accessible": true,
+    "remarks": "灣仔北上班族及睇展覽首選，保養良好"
+  },
+  "灣仔電腦城": {
+    "district": "灣仔區",
+    "floors": "1樓、2樓",
+    "babyCare": false,
+    "accessible": false,
+    "remarks": "空間較細，灣仔站A4出口旁應急用"
+  },
+  "大有廣場": {
+    "district": "灣仔區",
+    "floors": "1樓、2樓",
+    "babyCare": false,
+    "accessible": true,
+    "remarks": "灣仔莊士敦道，行街應急方便"
+  },
+  "金百利": {
+    "district": "灣仔區",
+    "floors": "2樓、3樓",
+    "babyCare": false,
+    "accessible": false,
+    "remarks": "銅鑼灣崇光對面，空間較窄"
+  },
+  "和富": {
+    "district": "東區",
+    "floors": "地庫B1、地下、1樓",
+    "babyCare": true,
+    "accessible": true,
+    "remarks": "北角和富中心翻新商場，B1及1樓環境企理"
+  },
+  "太古廣場三座": {
+    "district": "中西區",
+    "floors": "地庫B3（連接金鐘站通道層）",
+    "babyCare": true,
+    "accessible": true,
+    "remarks": "極少人極乾淨，比金鐘站附近商場清靜"
+  },
+  "小西灣廣場": {
+    "district": "東區",
+    "floors": "地下、1樓、2樓、3樓",
+    "babyCare": true,
+    "accessible": true,
+    "remarks": "領展商場，空間寬敞且保養不錯"
+  },
+  "藍灣廣場": {
+    "district": "東區",
+    "floors": "UG、1樓",
+    "babyCare": true,
+    "accessible": true,
+    "remarks": "小西灣臨海商場，環境企理少人"
+  },
+  "愛東商場": {
+    "district": "東區",
+    "floors": "地下、1樓、2樓",
+    "babyCare": true,
+    "accessible": true,
+    "remarks": "筲箕灣屋邨商場，1樓及2樓較清靜"
+  },
+  "興華廣場": {
+    "district": "東區",
+    "floors": "1樓、2樓",
+    "babyCare": false,
+    "accessible": true,
+    "remarks": "柴灣站旁領展商場，出入方便"
+  },
+  "環翠商場": {
+    "district": "東區",
+    "floors": "1樓、2樓",
+    "babyCare": false,
+    "accessible": true,
+    "remarks": "柴灣區屋邨商場，近柴灣站"
+  },
+  "耀東商場": {
+    "district": "東區",
+    "floors": "地下、1樓",
+    "babyCare": false,
+    "accessible": true,
+    "remarks": "筲箕灣半山屋邨商場"
+  },
+  "興東商場": {
+    "district": "東區",
+    "floors": "地下、1樓",
+    "babyCare": false,
+    "accessible": true,
+    "remarks": "西灣河區屋邨商場"
+  },
+  "健威坊": {
+    "district": "東區",
+    "floors": "UG、1樓",
+    "babyCare": false,
+    "accessible": true,
+    "remarks": "北角英皇道，街坊商場"
+  },
+  "ac": {
+    "district": "南區",
+    "floors": "1樓、2樓、3樓（香港仔中心各期）",
+    "babyCare": true,
+    "accessible": true,
+    "remarks": "香港仔核心商場，二期及四期較企理"
+  },
+  "置富南區廣場": {
+    "district": "南區",
+    "floors": "地下、1樓、2樓",
+    "babyCare": true,
+    "accessible": true,
+    "remarks": "薄扶林置富花園商場，翻新後乾淨"
+  },
+  "利東商場": {
+    "district": "南區",
+    "floors": "1樓、2樓、3樓",
+    "babyCare": true,
+    "accessible": true,
+    "remarks": "港鐵利東站直達，1期2樓較企理"
+  },
+  "海怡東商場": {
+    "district": "南區",
+    "floors": "地下、1樓",
+    "babyCare": true,
+    "accessible": true,
+    "remarks": "鴨脷洲海怡半島，街坊商場環境乾淨"
+  },
+  "海怡西商場": {
+    "district": "南區",
+    "floors": "地下、1樓、2樓",
+    "babyCare": true,
+    "accessible": true,
+    "remarks": "港鐵海怡半島站附近，空間闊落"
+  },
+  "新海怡廣場": {
+    "district": "南區",
+    "floors": "多層設有（工廈改建Outlet）",
+    "babyCare": true,
+    "accessible": true,
+    "remarks": "鴨脷洲名牌Outlet，平日少人好乾淨"
+  },
+  "The Pulse": {
+    "district": "南區",
+    "floors": "L1、L2、L3",
+    "babyCare": true,
+    "accessible": true,
+    "remarks": "淺水灣灘畔商場，行完沙灘去呢度最乾淨"
+  },
+  "華貴商場": {
+    "district": "南區",
+    "floors": "地下、1樓",
+    "babyCare": false,
+    "accessible": true,
+    "remarks": "香港仔華貴邨商場"
+  },
+  "田灣商場": {
+    "district": "南區",
+    "floors": "1樓、2樓",
+    "babyCare": false,
+    "accessible": true,
+    "remarks": "香港仔田灣區街坊商場"
+  },
+  "美麗華廣場": {
+    "district": "油尖旺區",
+    "floors": "一期B1、G、L1至L4；二期各層",
+    "babyCare": true,
+    "accessible": true,
+    "remarks": "尖沙咀彌敦道，一期高層及二期較少人乾淨"
+  },
+  "1881 Heritage": {
+    "district": "油尖旺區",
+    "floors": "地下、1樓",
+    "babyCare": true,
+    "accessible": true,
+    "remarks": "古蹟商場，環境典雅乾淨，近廣東道"
+  },
+  "中港城": {
+    "district": "油尖旺區",
+    "floors": "高層地下(UG)、1樓、2樓",
+    "babyCare": true,
+    "accessible": true,
+    "remarks": "近海港城及中港碼頭，2樓相對少人"
+  },
+  "The Forest": {
+    "district": "油尖旺區",
+    "floors": "1樓、2樓",
+    "babyCare": true,
+    "accessible": true,
+    "remarks": "旺角波鞋街最企理洗手間，設計新潮"
+  },
+  "T.O.P This is Our Place": {
+    "district": "油尖旺區",
+    "floors": "B1、2樓、3樓、4樓",
+    "babyCare": true,
+    "accessible": true,
+    "remarks": "旺角站B4出口直達，3樓及4樓較少人"
+  },
+  "始創中心": {
+    "district": "油尖旺區",
+    "floors": "B1、2樓、3樓、4樓、5樓",
+    "babyCare": true,
+    "accessible": true,
+    "remarks": "太子彌敦道，高層食肆層較寬敞"
+  },
+  "恆豐中心": {
+    "district": "油尖旺區",
+    "floors": "LG1、1樓、2樓",
+    "babyCare": false,
+    "accessible": true,
+    "remarks": "佐敦站E出口直達，應急方便"
+  },
+  "信和中心": {
+    "district": "油尖旺區",
+    "floors": "2樓、3樓（需留意開放時間）",
+    "babyCare": false,
+    "accessible": false,
+    "remarks": "旺角鬧市，格數較少常要排隊"
+  },
+  "海富商場": {
+    "district": "油尖旺區",
+    "floors": "地下、1樓",
+    "babyCare": false,
+    "accessible": true,
+    "remarks": "大角咀旺角西街坊商場"
+  },
+  "D2 Place One": {
+    "district": "深水埗區",
+    "floors": "1樓、2樓、3樓、4樓",
+    "babyCare": true,
+    "accessible": true,
+    "remarks": "荔枝角站D2出口直達，週末市集首選，環境企理"
+  },
+  "D2 Place Two": {
+    "district": "深水埗區",
+    "floors": "G、1樓、2樓、3樓",
+    "babyCare": true,
+    "accessible": true,
+    "remarks": "較新期數，設戲院及親子區，洗手間乾淨"
+  },
+  "長沙灣廣場": {
+    "district": "深水埗區",
+    "floors": "1樓、2樓、3樓",
+    "babyCare": false,
+    "accessible": true,
+    "remarks": "荔枝角站A出口上蓋，2樓及3樓較企理"
+  },
+  "利奧坊": {
+    "district": "油尖旺區",
+    "floors": "地下、1樓（一期及二期）",
+    "babyCare": true,
+    "accessible": true,
+    "remarks": "大角咀新派商場，環境新淨少人"
+  },
+  "南昌薈": {
+    "district": "深水埗區",
+    "floors": "地下、1樓",
+    "babyCare": true,
+    "accessible": true,
+    "remarks": "富昌邨翻新商場，近南昌站"
+  },
+  "宇晴匯": {
+    "district": "深水埗區",
+    "floors": "2樓",
+    "babyCare": true,
+    "accessible": true,
+    "remarks": "西九四小龍商場，環境企理"
+  },
+  "昇悦商場": {
+    "district": "深水埗區",
+    "floors": "1樓、2樓",
+    "babyCare": true,
+    "accessible": true,
+    "remarks": "荔枝角四小龍商場，乾淨少人"
+  },
+  "泓景匯": {
+    "district": "深水埗區",
+    "floors": "1樓",
+    "babyCare": true,
+    "accessible": true,
+    "remarks": "連通昇悦及宇晴匯，商場靜中帶旺"
+  },
+  "海麗商場": {
+    "district": "深水埗區",
+    "floors": "地下、1樓",
+    "babyCare": false,
+    "accessible": true,
+    "remarks": "房委會商場，荔枝角海麗邨"
+  },
+  "麗閣商場": {
+    "district": "深水埗區",
+    "floors": "1樓",
+    "babyCare": false,
+    "accessible": true,
+    "remarks": "民坊翻新商場，近長沙灣站"
+  },
+  "美孚廣場": {
+    "district": "深水埗區",
+    "floors": "地下、1樓、2樓",
+    "babyCare": false,
+    "accessible": true,
+    "remarks": "美孚區街坊商場"
+  },
+  "九龍城廣場": {
+    "district": "九龍城區",
+    "floors": "B1、UG、1樓、2樓、3樓、4樓",
+    "babyCare": true,
+    "accessible": true,
+    "remarks": "九龍城食完泰國菜必用，3樓及4樓較少人"
+  },
+  "置富都會": {
+    "district": "九龍城區",
+    "floors": "L7、L8",
+    "babyCare": true,
+    "accessible": true,
+    "remarks": "港鐵紅磡站C2出口天橋直達，L8美食廣場旁較大"
+  },
+  "愛民廣場": {
+    "district": "九龍城區",
+    "floors": "地下、1樓",
+    "babyCare": true,
+    "accessible": true,
+    "remarks": "何文田領展商場，翻新後企理"
+  },
+  "晴朗商場": {
+    "district": "九龍城區",
+    "floors": "A區地下及1樓、B區地下及1樓",
+    "babyCare": true,
+    "accessible": true,
+    "remarks": "啟德房委會商場，空間寬敞"
+  },
+  "翔龍灣廣場": {
+    "district": "九龍城區",
+    "floors": "地下、1樓",
+    "babyCare": true,
+    "accessible": true,
+    "remarks": "土瓜灣臨海商場，環境清靜"
+  },
+  "海逸坊": {
+    "district": "九龍城區",
+    "floors": "地下、1樓",
+    "babyCare": true,
+    "accessible": true,
+    "remarks": "紅磡海逸豪園商場，人流少且乾淨"
+  },
+  "紅磡廣場": {
+    "district": "九龍城區",
+    "floors": "1樓、2樓",
+    "babyCare": false,
+    "accessible": true,
+    "remarks": "紅磡馬頭圍道街坊商場"
+  },
+  "啓業商場": {
+    "district": "觀塘區",
+    "floors": "地下、1樓",
+    "babyCare": false,
+    "accessible": true,
+    "remarks": "九龍灣啟業邨民坊商場"
+  },
+  "慈雲山中心": {
+    "district": "黃大仙區",
+    "floors": "1樓、2樓、3樓、4樓、5樓、6樓",
+    "babyCare": true,
+    "accessible": true,
+    "remarks": "慈雲山核心大型領展商場，高層較乾淨"
+  },
+  "竹園商場": {
+    "district": "黃大仙區",
+    "floors": "1樓、2樓、3樓",
+    "babyCare": true,
+    "accessible": true,
+    "remarks": "黃大仙半山領展商場，2樓及3樓較企理"
+  },
+  "鳳德商場": {
+    "district": "黃大仙區",
+    "floors": "2樓、3樓",
+    "babyCare": false,
+    "accessible": true,
+    "remarks": "鑽石山鳳德邨商場"
+  },
+  "彩雲商場二期": {
+    "district": "黃大仙區",
+    "floors": "地下、1樓",
+    "babyCare": false,
+    "accessible": true,
+    "remarks": "牛池灣彩雲邨商場"
+  },
+  "彩雲商場三期": {
+    "district": "黃大仙區",
+    "floors": "地下、1樓",
+    "babyCare": false,
+    "accessible": true,
+    "remarks": "牛池灣彩雲邨商場"
+  },
+  "啟鑽商場": {
+    "district": "黃大仙區",
+    "floors": "地下、1樓",
+    "babyCare": true,
+    "accessible": true,
+    "remarks": "鑽石山站A2出口旁全新房委會商場，極新淨"
+  },
+  "顯徑商場": {
+    "district": "沙田區",
+    "floors": "地下、1樓",
+    "babyCare": true,
+    "accessible": true,
+    "remarks": "港鐵顯徑站旁領展商場"
+  },
+  "啟田商場": {
+    "district": "觀塘區",
+    "floors": "地下、1樓、2樓、3樓（新舊翼）",
+    "babyCare": true,
+    "accessible": true,
+    "remarks": "藍田區最大領展商場，2樓新翼及3樓洗手間最企理，設有育嬰室"
+  },
+  "德田廣場": {
+    "district": "觀塘區",
+    "floors": "1樓、2樓",
+    "babyCare": true,
+    "accessible": true,
+    "remarks": "藍田德田邨屋邨商場，近巴士總站及街市，2樓相對少人"
+  },
+  "平田商場": {
+    "district": "觀塘區",
+    "floors": "1樓、2樓",
+    "babyCare": false,
+    "accessible": true,
+    "remarks": "藍田平田邨房委會商場，人流較啟田少，環境清靜"
+  },
+  "匯景廣場": {
+    "district": "觀塘區",
+    "floors": "L3、L5",
+    "babyCare": false,
+    "accessible": true,
+    "remarks": "港鐵藍田站上蓋，L5商場層人流多，應急極方便"
+  },
+  "麗港城商場": {
+    "district": "觀塘區",
+    "floors": "地庫B1、地下、1樓、2樓",
+    "babyCare": true,
+    "accessible": true,
+    "remarks": "藍田麗港城，翻新後環境乾淨企理"
+  },
+  "YM²": {
+    "district": "觀塘區",
+    "floors": "UG、L1、L2、L3",
+    "babyCare": true,
+    "accessible": true,
+    "remarks": "觀塘裕民坊全新商場，洗手間極新淨，比apm少人排隊"
+  },
+  "淘大商場": {
+    "district": "觀塘區",
+    "floors": "一期1-2樓、二期1樓、三期1樓",
+    "babyCare": true,
+    "accessible": true,
+    "remarks": "九龍灣站B出口步行3分鐘，二期戲院附近較好"
+  },
+  "油麗商場": {
+    "district": "觀塘區",
+    "floors": "地下、1樓、2樓、3樓",
+    "babyCare": true,
+    "accessible": true,
+    "remarks": "油塘站附近房委會商場，空間寬敞"
+  },
+  "鯉魚門廣場": {
+    "district": "觀塘區",
+    "floors": "地下、1樓、2樓",
+    "babyCare": true,
+    "accessible": true,
+    "remarks": "油塘領展商場，連通大本型"
+  },
+  "秀茂坪商場": {
+    "district": "觀塘區",
+    "floors": "地下、1樓、2樓、3樓",
+    "babyCare": true,
+    "accessible": true,
+    "remarks": "領展大型屋邨商場，3樓相對乾淨"
+  },
+  "樂華商場": {
+    "district": "觀塘區",
+    "floors": "地下、1樓、2樓",
+    "babyCare": false,
+    "accessible": true,
+    "remarks": "牛頭角樂華邨領展商場"
+  },
+  "翠屏(北)商場": {
+    "district": "觀塘區",
+    "floors": "M2層、1樓",
+    "babyCare": false,
+    "accessible": true,
+    "remarks": "觀塘翠屏邨商場"
+  },
+  "彩德商場": {
+    "district": "觀塘區",
+    "floors": "地下、5樓、6樓",
+    "babyCare": true,
+    "accessible": true,
+    "remarks": "九龍灣彩德邨房委會商場"
+  },
+  "安達商場": {
+    "district": "觀塘區",
+    "floors": "地下、1樓",
+    "babyCare": true,
+    "accessible": true,
+    "remarks": "觀塘安達邨較新房委會商場"
+  },
+  "順利商場第1期": {
+    "district": "觀塘區",
+    "floors": "地下、1樓、2樓",
+    "babyCare": false,
+    "accessible": true,
+    "remarks": "觀塘順利邨商場"
+  },
+  "順利商場第2期": {
+    "district": "觀塘區",
+    "floors": "1樓、2樓",
+    "babyCare": false,
+    "accessible": true,
+    "remarks": "觀塘順利邨商場"
+  },
+  "興田商場": {
+    "district": "觀塘區",
+    "floors": "地下",
+    "babyCare": false,
+    "accessible": true,
+    "remarks": "藍田興田邨小型商場"
+  },
+  "得寶商場": {
+    "district": "觀塘區",
+    "floors": "地下、1樓",
+    "babyCare": false,
+    "accessible": true,
+    "remarks": "九龍灣牛頭角道，鄰近淘大"
+  },
+  "大埔廣場": {
+    "district": "大埔區",
+    "floors": "1樓、2樓",
+    "babyCare": false,
+    "accessible": true,
+    "remarks": "大埔中心旁街坊商場"
+  },
+  "葵涌廣場": {
+    "district": "葵青區",
+    "floors": "1樓、2樓、3樓",
+    "babyCare": false,
+    "accessible": true,
+    "remarks": "葵芳掃街必到，人流極多，想乾淨啲建議行過對面新都會廣場"
+  },
+  "長發廣場": {
+    "district": "葵青區",
+    "floors": "2樓、3樓、4樓",
+    "babyCare": true,
+    "accessible": true,
+    "remarks": "青衣領展商場，3樓及4樓較企理"
+  },
+  "大窩口商場": {
+    "district": "葵青區",
+    "floors": "地下、1樓、2樓",
+    "babyCare": false,
+    "accessible": true,
+    "remarks": "葵涌大窩口邨領展商場"
+  },
+  "石籬商場": {
+    "district": "葵青區",
+    "floors": "一期地下及1樓、二期2樓及3樓",
+    "babyCare": true,
+    "accessible": true,
+    "remarks": "葵涌石籬邨翻新商場，二期較新淨"
+  },
+  "石蔭商場": {
+    "district": "葵青區",
+    "floors": "LG1、1樓",
+    "babyCare": false,
+    "accessible": true,
+    "remarks": "葵涌石蔭邨領展商場"
+  },
+  "葵盛東商場": {
+    "district": "葵青區",
+    "floors": "地下、1樓",
+    "babyCare": false,
+    "accessible": true,
+    "remarks": "葵涌葵盛東邨商場"
+  },
+  "葵芳廣場": {
+    "district": "葵青區",
+    "floors": "地下、1樓",
+    "babyCare": false,
+    "accessible": true,
+    "remarks": "葵芳邨房委會商場"
+  },
+  "香港佛羅倫斯小鎮": {
+    "district": "葵青區",
+    "floors": "地下、1樓",
+    "babyCare": true,
+    "accessible": true,
+    "remarks": "葵興名牌Outlet，環境極乾淨少人"
+  },
+  "青衣城2": {
+    "district": "葵青區",
+    "floors": "1樓、2樓、3樓",
+    "babyCare": true,
+    "accessible": true,
+    "remarks": "青衣站上蓋新翼，洗手間新淨寬敞"
+  },
+  "綠楊坊": {
+    "district": "荃灣區",
+    "floors": "1樓、2樓",
+    "babyCare": true,
+    "accessible": true,
+    "remarks": "港鐵荃灣站C出口直達，2樓較少人"
+  },
+  "荃灣千色匯": {
+    "district": "荃灣區",
+    "floors": "一期1-2樓、二期G-2樓",
+    "babyCare": true,
+    "accessible": true,
+    "remarks": "荃灣市中心，二期千色店內洗手間較企理"
+  },
+  "南豐中心": {
+    "district": "荃灣區",
+    "floors": "1樓、2樓（新之城）",
+    "babyCare": false,
+    "accessible": true,
+    "remarks": "荃灣站A出口直達，人流較多"
+  },
+  "南豐紗廠": {
+    "district": "荃灣區",
+    "floors": "地下、1樓、2樓、3樓",
+    "babyCare": true,
+    "accessible": true,
+    "remarks": "文青寵物友善地標，洗手間設計極新淨企理"
+  },
+  "8咪半": {
+    "district": "荃灣區",
+    "floors": "1樓至8樓（多層設有）",
+    "babyCare": true,
+    "accessible": true,
+    "remarks": "荃灣愉景新城對面，IKEA樓層人流較多，高層較靜"
+  },
+  "悅來坊": {
+    "district": "荃灣區",
+    "floors": "B2、B3",
+    "babyCare": true,
+    "accessible": true,
+    "remarks": "大窩口站附近，商場B2及B3較乾淨"
+  },
+  "荃錦中心": {
+    "district": "荃灣區",
+    "floors": "2樓",
+    "babyCare": false,
+    "accessible": true,
+    "remarks": "荃灣站A出口旁，鄰近愉景新城"
+  },
+  "石圍角新城": {
+    "district": "荃灣區",
+    "floors": "地下、1樓",
+    "babyCare": false,
+    "accessible": true,
+    "remarks": "荃灣石圍角邨民坊商場"
+  },
+  "梨木樹商場": {
+    "district": "荃灣區",
+    "floors": "地下、1樓",
+    "babyCare": false,
+    "accessible": true,
+    "remarks": "荃灣梨木樹邨房委會商場"
+  },
+  "Plaza 88": {
+    "district": "荃灣區",
+    "floors": "商場低層各樓層",
+    "babyCare": true,
+    "accessible": true,
+    "remarks": "荃灣楊屋道新商廈商場，設施極新淨"
+  },
+  "卓爾廣場": {
+    "district": "屯門區",
+    "floors": "地下、1樓、2樓、3樓",
+    "babyCare": true,
+    "accessible": true,
+    "remarks": "新鴻基旗下商場，保養良好，2樓及3樓較靜"
+  },
+  "良景廣場": {
+    "district": "屯門區",
+    "floors": "L2、L3、L4",
+    "babyCare": true,
+    "accessible": true,
+    "remarks": "屯門西北領展大型商場"
+  },
+  "蝴蝶廣場": {
+    "district": "屯門區",
+    "floors": "L2、L3",
+    "babyCare": true,
+    "accessible": true,
+    "remarks": "屯門碼頭區領展商場，翻新後企理"
+  },
+  "愛定商場": {
+    "district": "屯門區",
+    "floors": "A區及N區各層",
+    "babyCare": true,
+    "accessible": true,
+    "remarks": "安定友愛翻新商場（H.A.N.D.S），地方大"
+  },
+  "黃金海岸商場": {
+    "district": "屯門區",
+    "floors": "地下、1樓",
+    "babyCare": true,
+    "accessible": true,
+    "remarks": "屯門掃管笏臨海商場，環境舒服乾淨"
+  },
+  "大興商場": {
+    "district": "屯門區",
+    "floors": "地下、1樓",
+    "babyCare": false,
+    "accessible": true,
+    "remarks": "屯門大興邨領展商場"
+  },
+  "富泰商場": {
+    "district": "屯門區",
+    "floors": "1樓、2樓",
+    "babyCare": false,
+    "accessible": true,
+    "remarks": "屯門嶺南大學附近領展商場"
+  },
+  "兆康商場": {
+    "district": "屯門區",
+    "floors": "1樓、2樓",
+    "babyCare": false,
+    "accessible": true,
+    "remarks": "港鐵兆康站旁領展商場"
+  },
+  "海趣坊": {
+    "district": "屯門區",
+    "floors": "地下",
+    "babyCare": false,
+    "accessible": true,
+    "remarks": "屯門碼頭輕鐵總站旁"
+  },
+  "錦薈坊": {
+    "district": "屯門區",
+    "floors": "2樓、3樓",
+    "babyCare": false,
+    "accessible": true,
+    "remarks": "屯門市中心，鄰近屯門市廣場"
+  },
+  "Novo Walk": {
+    "district": "屯門區",
+    "floors": "地下、1樓",
+    "babyCare": true,
+    "accessible": true,
+    "remarks": "屯門兆康全新商場，洗手間簇新"
+  },
+  "元朗廣場": {
+    "district": "元朗區",
+    "floors": "地下、1樓、2樓、3樓",
+    "babyCare": true,
+    "accessible": true,
+    "remarks": "新鴻基旗下，朗屏站附近，2樓及3樓較企理"
+  },
+  "元朗千色匯": {
+    "district": "元朗區",
+    "floors": "地下、1樓、2樓",
+    "babyCare": true,
+    "accessible": true,
+    "remarks": "元朗大馬路核心位置，應急方便"
+  },
+  "T Town North": {
+    "district": "元朗區",
+    "floors": "1樓、2樓",
+    "babyCare": true,
+    "accessible": true,
+    "remarks": "天水圍領展旗艦商場（原頌富），翻新後極乾淨"
+  },
+  "T Town South": {
+    "district": "元朗區",
+    "floors": "地下、1樓、2樓",
+    "babyCare": true,
+    "accessible": true,
+    "remarks": "天水圍頌富南翼，設施完善"
+  },
+  "天耀廣場": {
+    "district": "元朗區",
+    "floors": "地下、1樓",
+    "babyCare": true,
+    "accessible": true,
+    "remarks": "港鐵天水圍站對面領展商場"
+  },
+  "天瑞商場": {
+    "district": "元朗區",
+    "floors": "地下、1樓",
+    "babyCare": false,
+    "accessible": true,
+    "remarks": "天水圍天瑞邨領展商場"
+  },
+  "天盛商場": {
+    "district": "元朗區",
+    "floors": "地下、1樓",
+    "babyCare": true,
+    "accessible": true,
+    "remarks": "天水圍站旁，鄰近天盛街市"
+  },
+  "天澤商場": {
+    "district": "元朗區",
+    "floors": "1樓、2樓",
+    "babyCare": true,
+    "accessible": true,
+    "remarks": "天水圍北領展商場"
+  },
+  "嘉湖新北江商場": {
+    "district": "元朗區",
+    "floors": "1樓、2樓",
+    "babyCare": false,
+    "accessible": false,
+    "remarks": "天水圍街坊商場，人流較多"
+  },
+  "朗壹廣場": {
+    "district": "元朗區",
+    "floors": "地下、1樓、2樓",
+    "babyCare": true,
+    "accessible": true,
+    "remarks": "朗屏站附近全新商場，乾淨寬敞"
+  },
+  "元點": {
+    "district": "元朗區",
+    "floors": "地下、1樓",
+    "babyCare": true,
+    "accessible": true,
+    "remarks": "元朗站旁全新商場，設施極新"
+  },
+  "彩園廣場": {
+    "district": "北區",
+    "floors": "3樓、4樓",
+    "babyCare": true,
+    "accessible": true,
+    "remarks": "上水站C出口天橋直達，4樓相對少人"
+  },
+  "粉嶺名都商場": {
+    "district": "北區",
+    "floors": "L2",
+    "babyCare": false,
+    "accessible": true,
+    "remarks": "港鐵粉嶺站直達，位置方便"
+  },
+  "粉嶺中心購物商場": {
+    "district": "北區",
+    "floors": "1樓、2樓",
+    "babyCare": false,
+    "accessible": true,
+    "remarks": "粉嶺站步行3分鐘，環境清靜"
+  },
+  "花都廣場": {
+    "district": "北區",
+    "floors": "UG",
+    "babyCare": false,
+    "accessible": true,
+    "remarks": "粉嶺南街坊商場"
+  },
+  "牽晴間購物廣場": {
+    "district": "北區",
+    "floors": "地下",
+    "babyCare": false,
+    "accessible": true,
+    "remarks": "粉嶺南私人屋苑商場，人流較少"
+  },
+  "皇后山商場": {
+    "district": "北區",
+    "floors": "地下、1樓",
+    "babyCare": true,
+    "accessible": true,
+    "remarks": "粉嶺皇后山全新房委會商場，設施簇新"
+  },
+  "華明商場": {
+    "district": "北區",
+    "floors": "地下、1樓",
+    "babyCare": false,
+    "accessible": true,
+    "remarks": "粉嶺華明邨領展商場"
+  },
+  "祥華商場": {
+    "district": "北區",
+    "floors": "1樓、2樓",
+    "babyCare": false,
+    "accessible": true,
+    "remarks": "粉嶺祥華邨領展商場"
+  },
+  "清河商場": {
+    "district": "北區",
+    "floors": "地下",
+    "babyCare": false,
+    "accessible": true,
+    "remarks": "上水清河邨房委會商場"
+  },
+  "太和廣場": {
+    "district": "大埔區",
+    "floors": "東翼1-2樓、西翼1-2樓",
+    "babyCare": true,
+    "accessible": true,
+    "remarks": "港鐵太和站上蓋領展商場，西翼較企理"
+  },
+  "大元商場": {
+    "district": "大埔區",
+    "floors": "地下、1樓",
+    "babyCare": true,
+    "accessible": true,
+    "remarks": "大埔大元邨領展商場"
+  },
+  "富善商場": {
+    "district": "大埔區",
+    "floors": "地下、1樓",
+    "babyCare": true,
+    "accessible": true,
+    "remarks": "大埔富善邨領展商場"
+  },
+  "廣福商場": {
+    "district": "大埔區",
+    "floors": "平台層",
+    "babyCare": false,
+    "accessible": true,
+    "remarks": "大埔廣福邨領展商場"
+  },
+  "富蝶商場": {
+    "district": "大埔區",
+    "floors": "地下、1樓",
+    "babyCare": true,
+    "accessible": true,
+    "remarks": "大埔富蝶邨全新房委會商場"
+  },
+  "沙田廣場": {
+    "district": "沙田區",
+    "floors": "L3",
+    "babyCare": true,
+    "accessible": true,
+    "remarks": "連通新城市廣場及好運中心"
+  },
+  "好運中心": {
+    "district": "沙田區",
+    "floors": "L3",
+    "babyCare": true,
+    "accessible": true,
+    "remarks": "翻新後環境大改善，洗手間新淨企理"
+  },
+  "連城廣場": {
+    "district": "沙田區",
+    "floors": "1樓、2樓、6樓",
+    "babyCare": false,
+    "accessible": true,
+    "remarks": "港鐵沙田站上蓋，出入極方便"
+  },
+  "置富第一城": {
+    "district": "沙田區",
+    "floors": "地下、1樓（第一城中心及銀城商場）",
+    "babyCare": true,
+    "accessible": true,
+    "remarks": "第一城站旁，翻新後環境企理"
+  },
+  "禾輋廣場": {
+    "district": "沙田區",
+    "floors": "2樓、3樓",
+    "babyCare": true,
+    "accessible": true,
+    "remarks": "沙田領展大型屋邨商場"
+  },
+  "瀝源廣場": {
+    "district": "沙田區",
+    "floors": "1樓、2樓",
+    "babyCare": false,
+    "accessible": true,
+    "remarks": "沙田瀝源邨領展商場"
+  },
+  "馬鞍山廣場": {
+    "district": "沙田區",
+    "floors": "L2、L3",
+    "babyCare": true,
+    "accessible": true,
+    "remarks": "港鐵馬鞍山站A出口直達，與MOSTown相連"
+  },
+  "We Go Mall": {
+    "district": "沙田區",
+    "floors": "1樓、2樓、3樓、4樓",
+    "babyCare": true,
+    "accessible": true,
+    "remarks": "馬鞍山較新商場，人流少且極乾淨"
+  },
+  "頌安商場": {
+    "district": "沙田區",
+    "floors": "1樓、2樓",
+    "babyCare": true,
+    "accessible": true,
+    "remarks": "馬鞍山領展商場"
+  },
+  "恆安商場": {
+    "district": "沙田區",
+    "floors": "2樓、3樓",
+    "babyCare": false,
+    "accessible": true,
+    "remarks": "馬鞍山恆安站旁領展商場"
+  },
+  "耀安商場": {
+    "district": "沙田區",
+    "floors": "地下、1樓",
+    "babyCare": false,
+    "accessible": true,
+    "remarks": "馬鞍山耀安邨商場"
+  },
+  "水泉澳廣場": {
+    "district": "沙田區",
+    "floors": "地下、1樓、2樓",
+    "babyCare": true,
+    "accessible": true,
+    "remarks": "沙田水泉澳邨房委會商場"
+  },
+  "碩門商場": {
+    "district": "沙田區",
+    "floors": "地下、1樓",
+    "babyCare": true,
+    "accessible": true,
+    "remarks": "石門站旁房委會商場，環境新淨"
+  },
+  "西沙GO PARK": {
+    "district": "沙田區",
+    "floors": "地下、1樓（多個區域設有）",
+    "babyCare": true,
+    "accessible": true,
+    "remarks": "新鴻基全新大型運動商業地標，設施頂級"
+  },
+  "迎海薈": {
+    "district": "沙田區",
+    "floors": "地下、1樓",
+    "babyCare": true,
+    "accessible": true,
+    "remarks": "烏溪沙站旁，環境清靜乾淨"
+  },
+  "愉翠商場": {
+    "district": "沙田區",
+    "floors": "地下、1樓",
+    "babyCare": false,
+    "accessible": true,
+    "remarks": "沙田第一城旁領展商場"
+  },
+  "美林商場": {
+    "district": "沙田區",
+    "floors": "1樓、2樓",
+    "babyCare": false,
+    "accessible": true,
+    "remarks": "大圍美林邨領展商場"
+  },
+  "將軍澳中心": {
+    "district": "西貢區",
+    "floors": "地下、1樓",
+    "babyCare": true,
+    "accessible": true,
+    "remarks": "新鴻基商場，將軍澳站B2出口步行3分鐘，設施企理"
+  },
+  "將軍澳廣場": {
+    "district": "西貢區",
+    "floors": "1樓、2樓",
+    "babyCare": true,
+    "accessible": true,
+    "remarks": "連通PopCorn及將軍澳中心，2樓較靜"
+  },
+  "新都城中心一期": {
+    "district": "西貢區",
+    "floors": "地下、2樓",
+    "babyCare": true,
+    "accessible": true,
+    "remarks": "寶琳站旁，2樓較乾淨"
+  },
+  "新都城中心二期": {
+    "district": "西貢區",
+    "floors": "UG、L1、L2",
+    "babyCare": true,
+    "accessible": true,
+    "remarks": "寶琳站上蓋最大商場，L2較少人"
+  },
+  "新都城中心三期": {
+    "district": "西貢區",
+    "floors": "L1、L2",
+    "babyCare": true,
+    "accessible": true,
+    "remarks": "連通二期，人流相對較少"
+  },
+  "TKO Gateway 東翼": {
+    "district": "西貢區",
+    "floors": "地下、1樓、2樓",
+    "babyCare": true,
+    "accessible": true,
+    "remarks": "坑口站旁領展旗艦商場（原厚德），翻新後極企理"
+  },
+  "TKO Spot": {
+    "district": "西貢區",
+    "floors": "地下、1樓、2樓、3樓",
+    "babyCare": true,
+    "accessible": true,
+    "remarks": "將軍澳尚德翻新商場，2樓及3樓較好"
+  },
+  "都會駅": {
+    "district": "西貢區",
+    "floors": "L2",
+    "babyCare": true,
+    "accessible": true,
+    "remarks": "港鐵調景嶺站上蓋，環境企理"
+  },
+  "彩明商場 (擴建部分)": {
+    "district": "西貢區",
+    "floors": "地下、2樓、3樓",
+    "babyCare": true,
+    "accessible": true,
+    "remarks": "調景嶺領展商場，連通都會駅"
+  },
+  "Ocean Popwalk": {
+    "district": "西貢區",
+    "floors": "地下、1樓",
+    "babyCare": true,
+    "accessible": true,
+    "remarks": "將軍澳南海濱商場，新淨少人"
+  },
+  "Monterey Place": {
+    "district": "西貢區",
+    "floors": "地下、1樓",
+    "babyCare": true,
+    "accessible": true,
+    "remarks": "將軍澳南臨海商場，極乾淨"
+  },
+  "翩匯坊": {
+    "district": "西貢區",
+    "floors": "地下、1樓",
+    "babyCare": true,
+    "accessible": true,
+    "remarks": "將軍澳南商場，環境新淨"
+  },
+  "天晉滙": {
+    "district": "西貢區",
+    "floors": "地下、1樓",
+    "babyCare": true,
+    "accessible": true,
+    "remarks": "將軍澳南PopWalk一期，新淨企理"
+  },
+  "寶林商場": {
+    "district": "西貢區",
+    "floors": "2樓、3樓",
+    "babyCare": false,
+    "accessible": true,
+    "remarks": "寶琳屋邨商場"
+  },
+  "寶達商場": {
+    "district": "觀塘區",
+    "floors": "地下、1樓",
+    "babyCare": true,
+    "accessible": true,
+    "remarks": "秀茂坪寶達邨領展商場"
+  },
+  "富東廣場": {
+    "district": "離島區",
+    "floors": "1樓、2樓",
+    "babyCare": true,
+    "accessible": true,
+    "remarks": "東涌站對面領展商場，比東薈城低層少人"
+  },
+  "逸東商場第二期": {
+    "district": "離島區",
+    "floors": "地下、1樓、2樓",
+    "babyCare": true,
+    "accessible": true,
+    "remarks": "東涌逸東邨領展商場"
+  },
+  "昂坪市集": {
+    "district": "離島區",
+    "floors": "地下（市集內多處設有）",
+    "babyCare": true,
+    "accessible": true,
+    "remarks": "大嶼山昂坪360纜車站旁，旅遊區保養良好"
+  },
+  "D'Deck": {
+    "district": "離島區",
+    "floors": "地下、1樓",
+    "babyCare": true,
+    "accessible": true,
+    "remarks": "愉景灣碼頭旁臨海美食區，環境乾淨"
+  },
+  "愉景北商場": {
+    "district": "離島區",
+    "floors": "地下、1樓",
+    "babyCare": true,
+    "accessible": true,
+    "remarks": "愉景灣北面商場，清靜企理"
+  }
+}
