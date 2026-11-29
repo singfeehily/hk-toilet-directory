@@ -1,9 +1,15 @@
+
+
+Gemini 是 AI，可能會出錯。
+
+「HTML」圖示
+index
 <!DOCTYPE html>
 <html lang="zh-HK">
 <head>
     <meta charset="UTF-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
-    <title>全港公廁、社區會堂及康體設施地圖</title>
+    <title>全港廁所攻略地圖｜商場、公廁、社區會堂及康體設施</title>
     
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <link rel="stylesheet" href="https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.css" />
@@ -20,7 +26,7 @@
         .search-box { width: 100%; padding: 10px 50px 10px 15px; border: 1px solid rgba(0,0,0,0.1); border-radius: 12px; font-size: 0.95rem; background-color: rgba(0,0,0,0.03); transition: all 0.2s ease; outline: none; }
         .search-box:focus { background-color: #fff; border-color: #0071e3; box-shadow: 0 0 0 4px rgba(0,113,227,0.15); }
         
-        /* Apple Maps 風格導航圓紐 */
+        /* Apple Maps 風格導航圓鈕 */
         .geo-btn { 
             position: absolute; 
             right: 10px; 
@@ -50,11 +56,11 @@
             fill: #0071e3;
         }
         
-        .suggestion-box { position: absolute; top: 100%; left: 0; right: 0; background: #fff; border: 1px solid rgba(0,0,0,0.1); border-radius: 12px; margin-top: 5px; max-height: 200px; overflow-y: auto; z-index: 2000; box-shadow: 0 10px 25px rgba(0,0,0,0.1); display: none; }
+        .suggestion-box { position: absolute; top: 100%; left: 0; right: 0; background: #fff; border: 1px solid rgba(0,0,0,0.1); border-radius: 12px; margin-top: 5px; max-height: 220px; overflow-y: auto; z-index: 2000; box-shadow: 0 10px 25px rgba(0,0,0,0.1); display: none; }
         .suggestion-item { padding: 10px 15px; cursor: pointer; border-bottom: 1px solid rgba(0,0,0,0.05); font-size: 0.9rem; }
         .suggestion-item:hover { background-color: rgba(0,113,227,0.05); }
 
-        .filter-panel { display: flex; flex-direction: column; gap: 8px; max-width: 900px; margin: 0 auto; }
+        .filter-panel { display: flex; flex-direction: column; gap: 8px; max-width: 960px; margin: 0 auto; }
         .filter-row { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; align-items: center; }
         
         .type-btn { padding: 6px 14px; border: none; border-radius: 20px; font-size: 0.85rem; font-weight: 500; cursor: pointer; background-color: rgba(0,0,0,0.04); color: #515154; transition: all 0.2s ease; }
@@ -62,8 +68,12 @@
         .type-btn.active { background-color: #0071e3; color: #fff; }
         
         /* 推薦特製按鈕樣式 */
-        .type-btn.recommend-btn { background-color: rgba(255, 149, 0, 0.1); color: #ff9500; }
+        .type-btn.recommend-btn { background-color: rgba(255, 149, 0, 0.12); color: #e08600; }
         .type-btn.recommend-btn.active { background-color: #ff9500; color: #fff; }
+
+        /* 商場特製按鈕樣式 */
+        .type-btn.mall-btn { background-color: rgba(255, 45, 85, 0.1); color: #d70040; }
+        .type-btn.mall-btn.active { background-color: #ff2d55; color: #fff; }
 
         select { padding: 6px 12px; border: 1px solid rgba(0,0,0,0.1); border-radius: 20px; font-size: 0.85rem; background-color: #fff; color: #1d1d1f; outline: none; cursor: pointer; }
         
@@ -91,10 +101,11 @@
         .item-title { font-weight: 600; font-size: 0.95rem; color: #1d1d1f; display: flex; align-items: center; flex-wrap: wrap; gap: 4px; }
         .item-distance { font-size: 0.8rem; font-weight: 600; color: #0071e3; white-space: nowrap; }
         .item-address { font-size: 0.8rem; color: #86868b; line-height: 1.4; }
+        .item-floors { font-size: 0.78rem; color: #b25000; background: #fff5e6; padding: 3px 7px; border-radius: 6px; display: inline-block; margin-top: 2px; line-height: 1.35; }
         
         /* 推薦標籤 & 樓層亮標 */
-        .recommend-badge { background-color: #34c759; color: white; padding: 1px 6px; border-radius: 4px; font-size: 0.75rem; font-weight: bold; display: inline-flex; align-items: center; gap: 2px; }
-        .floor-badge { background-color: #ff9500; color: white; padding: 1px 5px; border-radius: 4px; font-size: 0.75rem; font-weight: bold; display: inline-block; }
+        .recommend-badge { background-color: #34c759; color: white; padding: 1px 6px; border-radius: 4px; font-size: 0.72rem; font-weight: bold; display: inline-flex; align-items: center; gap: 2px; }
+        .floor-badge { background-color: #ff9500; color: white; padding: 1px 6px; border-radius: 4px; font-size: 0.72rem; font-weight: bold; display: inline-block; line-height: 1.3; }
         
         .item-meta { display: flex; gap: 4px; margin-top: 2px; flex-wrap: wrap; }
         
@@ -102,15 +113,17 @@
         #map { flex: 1; height: 100%; z-index: 1; background-color: #f5f5f7; }
         
         /* 自訂高清 Marker */
-        .map-custom-marker { display: flex; justify-content: center; align-items: center; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 3px 8px rgba(0,0,0,0.25); color: white; font-size: 12px; font-weight: bold; width: 30px !important; height: 30px !important; }
-        .map-custom-marker.recommended { border: 2.5px solid #ff9500; box-shadow: 0 0 12px rgba(255, 149, 0, 0.6); }
+        .map-custom-marker { display: flex; justify-content: center; align-items: center; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 3px 8px rgba(0,0,0,0.25); color: white; font-size: 13px; font-weight: bold; width: 30px !important; height: 30px !important; }
+        .map-custom-marker.recommended { border: 2.5px solid #ffcc00; box-shadow: 0 0 12px rgba(255, 149, 0, 0.65); }
 
         /* Popup 彈窗美化 */
-        .custom-popup { font-size: 0.9rem; line-height: 1.4; color: #1d1d1f; padding: 2px; min-width: 220px; }
-        .popup-title { font-weight: 600; font-size: 1rem; margin-bottom: 6px; border-bottom: 1px solid #eee; padding-bottom: 4px; display: flex; align-items: center; flex-wrap: wrap; gap: 4px; }
+        .custom-popup { font-size: 0.9rem; line-height: 1.45; color: #1d1d1f; padding: 2px; min-width: 230px; }
+        .popup-title { font-weight: 600; font-size: 1rem; margin-bottom: 6px; border-bottom: 1px solid #eee; padding-bottom: 5px; display: flex; align-items: center; flex-wrap: wrap; gap: 4px; }
         .popup-text { margin-bottom: 4px; font-size: 0.85rem; color: #515154; }
+        .popup-floor { margin-bottom: 5px; font-size: 0.82rem; color: #b25000; background: #fff5e6; padding: 4px 8px; border-radius: 6px; font-weight: 500; }
         .popup-badge-container { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
-        .popup-badge { font-size: 0.7rem; padding: 2px 6px; border-radius: 6px; font-weight: 500; background: #f5f5f7; border: 1px solid #e2e2e7; }
+        .popup-badge { font-size: 0.7rem; padding: 2px 6px; border-radius: 6px; font-weight: 500; background: #f5f5f7; border: 1px solid #e2e2e7; color: #515154; }
+        .badge-mall { background-color: #ffe5ec; color: #c9184a; border-color: #ffb3c6; }
         .badge-accessible { background-color: #e3f2fd; color: #0d47a1; border-color: #bbdefb; }
         .badge-baby { background-color: #fce4ec; color: #880e4f; border-color: #f8bbd0; }
         .popup-route-btn { display: block; margin-top: 8px; background: #0071e3; color: #fff !important; text-decoration: none; padding: 7px; border-radius: 6px; font-weight: 500; font-size: 0.8rem; text-align: center; border: none; cursor: pointer; width: 100%; }
@@ -121,21 +134,21 @@
         /* 📱 Mobile 抽屜響應式樣式 */
         @media (max-width: 768px) {
             .header { padding: 8px 12px; }
-            h1 { font-size: 1.1rem; margin-bottom: 6px; }
+            h1 { font-size: 1.05rem; margin-bottom: 6px; }
             .search-box { padding: 8px 45px 8px 12px; font-size: 0.9rem; }
             .filter-panel { gap: 4px; }
             .type-btn, select, .checkbox-label, .action-btn { padding: 5px 10px; font-size: 0.75rem; border-radius: 15px; }
             
             .main-container { flex-direction: column; }
             
-            .sidebar { width: 100%; height: 40vh; border-right: none; border-top: 1px solid rgba(0,0,0,0.12); box-shadow: 0 -4px 20px rgba(0,0,0,0.08); position: absolute; bottom: 0; left: 0; transition: transform 0.3s ease; transform: translateY(0); }
-            .sidebar.collapsed { transform: translateY(calc(40vh - 40px)); }
+            .sidebar { width: 100%; height: 42vh; border-right: none; border-top: 1px solid rgba(0,0,0,0.12); box-shadow: 0 -4px 20px rgba(0,0,0,0.08); position: absolute; bottom: 0; left: 0; transition: transform 0.3s ease; transform: translateY(0); }
+            .sidebar.collapsed { transform: translateY(calc(42vh - 40px)); }
             
             .sidebar-header { padding: 10px 15px; background: #fff; position: relative; cursor: pointer; height: 40px; }
             .sidebar-header::before { content: ''; width: 40px; height: 4px; background: #d2d2d7; border-radius: 2px; position: absolute; top: 4px; left: 50%; transform: translateX(-50%); }
             .drawer-toggle { display: block; }
             
-            .list-container { height: calc(40vh - 40px); }
+            .list-container { height: calc(42vh - 40px); }
             .facility-item { padding: 12px 15px; }
             .item-title { font-size: 0.9rem; }
         }
@@ -144,10 +157,10 @@
 <body>
 
     <div class="header">
-        <h1>全港公廁、社區會堂及康體設施</h1>
+        <h1>全港廁所攻略地圖（商場・公廁・康體）</h1>
         
         <div class="search-container">
-            <input type="text" id="searchKeyword" class="search-box" placeholder="輸入設施名稱、地址或樓層搜尋 (如: 9樓)..." autocomplete="off">
+            <input type="text" id="searchKeyword" class="search-box" placeholder="搜尋商場、公廁、地址或樓層 (如: 如心、K11、9樓)..." autocomplete="off">
             <button class="geo-btn" id="geoBtn" title="定位目前位置">
                 <svg viewBox="0 0 24 24">
                     <path d="M12 2L2 22l10-4 10 4L12 2z"/>
@@ -160,10 +173,11 @@
             <div class="filter-row" id="typeFilterGroup">
                 <button class="type-btn active" data-type="ALL">🌍 全部顯示</button>
                 <button class="type-btn recommend-btn" data-type="RECOMMEND">🌟 只看推薦</button>
+                <button class="type-btn mall-btn" data-type="商場">🏬 商場</button>
                 <button class="type-btn" data-type="公廁">🚽 公廁</button>
-                <button class="type-btn" data-type="流動便溺設施">🚚 流動便溺</button>
-                <button class="type-btn" data-type="商場及社區設施">🏛️ 商場/社區會堂</button>
+                <button class="type-btn" data-type="社區設施">🏛️ 社區設施</button>
                 <button class="type-btn" data-type="體育館">🏟️ 體育館</button>
+                <button class="type-btn" data-type="流動便溺設施">🚚 流動便溺</button>
             </div>
             <div class="filter-row">
                 <select id="districtFilter">
@@ -194,7 +208,7 @@
                 <button class="action-btn" id="closestBtn">🏃 找最近設施</button>
             </div>
         </div>
-        <div class="result-count" id="resultCount">正在下載數據引擎...</div>
+        <div class="result-count" id="resultCount">正在載入全港數據引擎...</div>
     </div>
 
     <div class="main-container">
@@ -220,16 +234,18 @@
         let userMarker = null;
         let routingControl = null;
 
-        // 🌟 核心硬編碼：定義獲得高度推薦的關鍵字
+        // 🌟 定義獲得高度推薦的關鍵字
         const recommendedKeywords = [
             "蘭桂坊", "中山紀念公園", "天水圍社區會堂", "屯門市廣場", "希慎廣場", "圓方", 
-            "K11", "海港城", "太古廣場", "IFC", "朗豪坊", "M+", "香港故宮", "大館"
+            "K11", "海港城", "太古廣場", "IFC", "朗豪坊", "M+", "香港故宮", "大館",
+            "如心廣場", "圍方", "AIRSIDE", "THE SOUTHSIDE", "新城市廣場", "YOHO"
         ];
 
         const styleConfig = {
+            '商場': { color: '#ff2d55', icon: '🏬' },
             '公廁': { color: '#34c759', icon: '🚽' },
             '流動便溺設施': { color: '#ff9500', icon: '🚚' },
-            '商場及社區設施': { color: '#0071e3', icon: '🏛️' },
+            '社區設施': { color: '#0071e3', icon: '🏛️' },
             '體育館': { color: '#af52de', icon: '🏟️' }
         };
 
@@ -261,15 +277,16 @@
         }
 
         function extractFloor(address, name) {
-            const match = address.match(/(\d+\s*樓|\d+\s*貴|\d+\/F|地下|平台|閣樓)/i) || name.match(/(\d+\s*樓|\d+\s*貴|\d+\/F|地下|平台|閣樓)/i);
+            const match = (address || '').match(/(\d+\s*樓|\d+\s*層|\d+\/F|地下|平台|閣樓)/i) || (name || '').match(/(\d+\s*樓|\d+\s*層|\d+\/F|地下|平台|閣樓)/i);
             return match ? match[0] : null;
         }
 
-        function checkIsRecommended(name, type, hasBabyCare) {
+        function checkIsRecommended(name, type, hasBabyCare, explicitFlag = false) {
+            if (explicitFlag === true) return true;
             for (let kw of recommendedKeywords) {
                 if (name.includes(kw)) return true;
             }
-            if (type === "商場及社區設施" && hasBabyCare) return true;
+            if (type === "社區設施" && hasBabyCare) return true;
             return false;
         }
 
@@ -281,15 +298,44 @@
             return R * (2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a)));
         }
 
-        // 🛡️ 智能去重機制：檢查新點位是否與現有地標重疊 (30米距離內視為相同)
-        function isDuplicateLocation(lat, lng) {
+        // 🛡️ 智能去重機制：檢查新點位是否與現有地標重疊
+        function isDuplicateLocation(lat, lng, thresholdMeters = 30) {
             for (let item of toiletData) {
                 const dist = calculateDistance(lat, lng, item.lat, item.lng);
-                if (dist < 30) {
+                if (dist < thresholdMeters) {
                     return true; 
                 }
             }
             return false;
+        }
+
+        // 輔助：從 OSM 屬性嘗試推斷香港 18 區
+        function inferDistrictFromText(text) {
+            if (!text) return "其他";
+            const rules = [
+                { d: "中西區", kws: ["中環", "上環", "西環", "金鐘", "堅尼地城", "半山", "山頂", "Central", "Sheung Wan", "Admiralty"] },
+                { d: "灣仔區", kws: ["灣仔", "銅鑼灣", "跑馬地", "大坑", "天后", "Wan Chai", "Causeway Bay"] },
+                { d: "東區", kws: ["北角", "鰂魚涌", "太古", "西灣河", "筲箕灣", "柴灣", "小西灣", "炮台山", "杏花", "North Point", "Quarry Bay", "Chai Wan"] },
+                { d: "南區", kws: ["香港仔", "黃竹坑", "鴨脷洲", "赤柱", "淺水灣", "薄扶林", "數碼港", "石澳", "Aberdeen", "Stanley"] },
+                { d: "油尖旺區", kws: ["尖沙咀", "旺角", "油麻地", "佐敦", "大角咀", "太子", "柯士甸", "Tsim Sha Tsui", "Mong Kok", "Jordan"] },
+                { d: "深水埗區", kws: ["深水埗", "長沙灣", "荔枝角", "美孚", "石硤尾", "南昌", "Sham Shui Po", "Cheung Sha Wan"] },
+                { d: "九龍城區", kws: ["九龍城", "紅磡", "土瓜灣", "何文田", "啟德", "九龍塘", "黃埔", "Hung Hom", "Kowloon City", "Kai Tak"] },
+                { d: "黃大仙區", kws: ["黃大仙", "鑽石山", "新蒲崗", "慈雲山", "樂富", "彩虹", "橫頭磡", "Wong Tai Sin"] },
+                { d: "觀塘區", kws: ["觀塘", "九龍灣", "牛頭角", "藍田", "油塘", "秀茂坪", "鯉魚門", "Kwun Tong", "Kowloon Bay"] },
+                { d: "葵青區", kws: ["葵涌", "葵芳", "葵興", "青衣", "Kwai Chung", "Tsing Yi"] },
+                { d: "荃灣區", kws: ["荃灣", "深井", "馬灣", "汀九", "老圍", "Tsuen Wan"] },
+                { d: "屯門區", kws: ["屯門", "兆康", "黃金海岸", "Tuen Mun"] },
+                { d: "元朗區", kws: ["元朗", "天水圍", "錦田", "流浮山", "洪水橋", "Yuen Long", "Tin Shui Wai"] },
+                { d: "北區", kws: ["上水", "粉嶺", "沙頭角", "打鼓嶺", "古洞", "鹿頸", "Sheung Shui", "Fanling"] },
+                { d: "大埔區", kws: ["大埔", "大美督", "太和", "科學園", "Tai Po"] },
+                { d: "沙田區", kws: ["沙田", "大圍", "馬鞍山", "火炭", "馬料水", "小瀝源", "Sha Tin", "Tai Wai", "Ma On Shan"] },
+                { d: "西貢區", kws: ["將軍澳", "坑口", "寶琳", "調景嶺", "康城", "西貢", "清水灣", "Sai Kung", "Tseung Kwan O"] },
+                { d: "離島區", kws: ["東涌", "大嶼山", "大澳", "梅窩", "長洲", "坪洲", "南丫島", "機場", "昂坪", "欣澳", "愉景灣", "Tung Chung", "Lantau"] }
+            ];
+            for (let r of rules) {
+                if (r.kws.some(k => text.includes(k))) return r.d;
+            }
+            return "其他";
         }
 
         async function fetchToiletData() {
@@ -302,7 +348,44 @@
                 'ST': '沙田區', 'TM': '屯門區', 'YL': '元朗區'
             };
 
-            // 引擎 1：toilets.xml
+            // 🏬 引擎 1（最優先）：malls.json 全港核心商場精選庫
+            try {
+                const mallResponse = await fetch('malls.json');
+                if (mallResponse.ok) {
+                    const mallRaw = await mallResponse.json();
+                    if (Array.isArray(mallRaw)) {
+                        mallRaw.forEach((item, index) => {
+                            if (!item) return;
+                            const lat = parseFloat(item.Latitude);
+                            const lng = parseFloat(item.Longitude);
+                            if (!isNaN(lat) && !isNaN(lng)) {
+                                const nm = (item.Name_tc || "未命名商場").trim();
+                                const addr = (item.Address_tc || "暫無地址").trim();
+                                const baby = item.Baby_care === "設有" || item.Baby_care === "Yes" || item.Baby_care === true;
+                                const accessible = item.Barrier_free_access === "設有" || item.Barrier_free_access === "Yes" || item.Barrier_free_access === true;
+                                toiletData.push({
+                                    id: 'mall_curated_' + index,
+                                    name: nm,
+                                    address: addr,
+                                    district: (item.District_tc || "其他").trim(),
+                                    lat: lat,
+                                    lng: lng,
+                                    accessible: accessible,
+                                    hours: item.Opening_hours_tc || "10:00 - 22:00",
+                                    type: "商場",
+                                    babyCare: baby,
+                                    remarks: (item.Remarks_tc || "").trim(),
+                                    floor: (item.Floors_tc || extractFloor(addr, nm) || "").trim() || null,
+                                    distance: null,
+                                    isRecommended: checkIsRecommended(nm, "商場", baby, item.Recommended === true)
+                                });
+                            }
+                        });
+                    }
+                }
+            } catch (e) { console.warn("malls.json 讀取跳過或檔案未就位", e); }
+
+            // 🚽 引擎 2：toilets.xml（食環署官方公廁）
             try {
                 const xmlResponse = await fetch('toilets.xml');
                 if (xmlResponse.ok) {
@@ -316,7 +399,7 @@
                         const type = mapNode.getElementsByTagName('map_type')[0]?.textContent || '';
                         let finalType = "公廁";
                         if (type === "mobile_toilet" || type === "portable_toilet") finalType = "流動便溺設施";
-                        else if (type === "mall") finalType = "商場及社區設施";
+                        else if (type === "mall") finalType = "商場";
 
                         const coordText = mapNode.getElementsByTagName('map_coordinate')[0]?.textContent || '';
                         const coords = coordText.split(',');
@@ -345,7 +428,7 @@
                 }
             } catch (e) { console.warn("toilets.xml 跳過", e); }
 
-            // 引擎 2：facility-sc.json
+            // 🏟️ 引擎 3：facility-sc.json（康文署體育館）
             try {
                 const gymResponse = await fetch('facility-sc.json'); 
                 if (gymResponse.ok) {
@@ -358,7 +441,7 @@
                             let hasBabyCare = item.Facilities_cn && (String(item.Facilities_cn).includes("育嬰") || String(item.Facilities_cn).includes("嬰兒"));
                             
                             if (lat && lng && !isNaN(lat) && !isNaN(lng)) {
-                                if (isDuplicateLocation(lat, lng)) return; // 🛡️ 去重
+                                if (isDuplicateLocation(lat, lng, 30)) return;
 
                                 const addr = (item.Address_cn || "暫無地址").trim();
                                 const nm = (item.Name_cn || "未命名體育館").trim();
@@ -375,7 +458,7 @@
                 }
             } catch (e) { console.error("體育館數據錯誤", e); }
 
-            // 引擎 3：toilets.json
+            // 🏛️ 引擎 4：toilets.json（社區會堂及其他設施）
             try {
                 const jsonResponse = await fetch('toilets.json');
                 if (jsonResponse.ok) {
@@ -386,17 +469,20 @@
                             const lat = parseFloat(item.Latitude);
                             const lng = parseFloat(item.Longitude);
                             if (!isNaN(lat) && !isNaN(lng)) {
-                                if (isDuplicateLocation(lat, lng)) return; // 🛡️ 去重
+                                if (isDuplicateLocation(lat, lng, 35)) return;
 
                                 const addr = (item.Address_tc || "暫無地址").trim();
                                 const nm = (item.Name_tc || "未命名設施").trim();
                                 const baby = item.Baby_care === "設有";
+                                const isMall = (item.Type && item.Type.includes("商場")) || nm.includes("商場") || nm.includes("廣場");
+                                const finalType = isMall ? "商場" : "社區設施";
+
                                 toiletData.push({
-                                    id: 'mall_' + index, name: nm, address: addr, district: (item.District_tc || "其他").trim(),
+                                    id: 'json_' + index, name: nm, address: addr, district: (item.District_tc || "其他").trim(),
                                     lat: lat, lng: lng, accessible: item.Barrier_free_access === "Yes" || item.Barrier_free_access === "設有",
-                                    hours: item.Opening_hours_tc || "10:00 - 22:00", type: "商場及社區設施", babyCare: baby,
-                                    remarks: item.Type ? "大樓類型: " + item.Type : "", floor: extractFloor(addr, nm), distance: null,
-                                    isRecommended: checkIsRecommended(nm, "商場及社區設施", baby)
+                                    hours: item.Opening_hours_tc || "10:00 - 22:00", type: finalType, babyCare: baby,
+                                    remarks: item.Type ? "設施類型: " + item.Type : "", floor: extractFloor(addr, nm), distance: null,
+                                    isRecommended: checkIsRecommended(nm, finalType, baby)
                                 });
                             }
                         });
@@ -404,7 +490,7 @@
                 }
             } catch (e) { console.warn("toilets.json 跳過", e); }
 
-            // 🚀 引擎 4：解讀與對接 export.geojson，內置嚴格去重防撞功能
+            // 🚀 引擎 5：export.geojson（OpenStreetMap 補充數據，已加入廢棄/禁區過濾與智能分類）
             try {
                 const geoResponse = await fetch('export.geojson');
                 if (geoResponse.ok) {
@@ -413,6 +499,19 @@
                         geoData.features.forEach((feature, index) => {
                             const props = feature.properties || {};
                             const geom = feature.geometry || {};
+
+                            // 🚫 過濾已廢棄、已拆卸、私人或不對外開放／禁區點位
+                            if (
+                                props.abandoned === "yes" ||
+                                props['demolished:building'] ||
+                                props.access === "no" ||
+                                props.access === "private" ||
+                                props.access === "permit" ||
+                                props.border_zone === "yes"
+                            ) {
+                                return;
+                            }
+
                             let lat = null, lng = null;
 
                             if (geom.type === 'Point' && geom.coordinates) {
@@ -430,28 +529,43 @@
                             }
 
                             if (lat && lng && !isNaN(lat) && !isNaN(lng)) {
-                                // 🛡️ 關鍵防撞防重疊檢測：如果跟之前的數據位置相撞，直接跳過不採用
-                                if (isDuplicateLocation(lat, lng)) {
+                                // 🛡️ 關鍵防撞防重疊檢測（與已載入的商場或政府公廁重疊則跳過）
+                                if (isDuplicateLocation(lat, lng, 35)) {
                                     return; 
                                 }
 
-                                let rawName = props['name:zh'] || props['name:zh-HK'] || props['name:zh_CN'] || props.name || props.operator;
+                                let rawName = props['name:zh'] || props['name:zh-HK'] || props['name:yue'] || props['name:zh_CN'] || props.name || '';
                                 if (!rawName && props['addr:housename']) {
                                     rawName = props['addr:housename'] + "洗手間";
                                 }
-                                const finalName = rawName ? rawName.trim() : "商場/社區洗手間";
+
+                                // 🏷️ 智能分類：避免將食環署公廁／公園廁所錯誤歸入商場
+                                const op = String(props.operator || props['operator:short'] || props.owner || '');
+                                const isFEHD = op.includes("FEHD") || op.includes("食環署") || op.includes("食物環境衞生署") || rawName.includes("公廁") || rawName.includes("旱廁") || rawName.includes("尿廁");
+                                const isMallLike = /商場|廣場|Mall|Plaza|Centre|Center/i.test(rawName) || props.indoor === "yes" || props.indoor === "room";
+
+                                let finalType = "社區設施";
+                                if (isFEHD) {
+                                    finalType = "公廁";
+                                } else if (isMallLike) {
+                                    finalType = "商場";
+                                }
+
+                                const finalName = rawName ? rawName.trim() : (finalType === "公廁" ? "公廁（地圖標記）" : "社區/公園洗手間");
 
                                 let finalAddr = props['addr:full'] || "";
                                 if (!finalAddr) {
-                                    const street = props['addr:street'] || "";
+                                    const street = props['addr:street'] || props['addr:place'] || "";
                                     const houseNum = props['addr:housenumber'] || "";
-                                    finalAddr = street ? (street + houseNum) : "商場內部/群眾標記";
+                                    finalAddr = street ? (street + (houseNum ? " " + houseNum : "")) : "群眾地圖標記點位";
                                 }
+
+                                const inferredDistrict = inferDistrictFromText(finalName + " " + finalAddr + " " + (props['addr:city'] || ""));
 
                                 let floorInfo = props.level ? (props.level + " 樓") : extractFloor(finalAddr, finalName);
                                 let extraRemark = "";
                                 if (props.fee === "yes") extraRemark += " [⚠️此設施需收費]";
-                                if (props.indoor === "yes") extraRemark += " [室內設施]";
+                                if (props.indoor === "yes" || props.indoor === "room") extraRemark += " [室內設施]";
 
                                 const accessible = props.wheelchair === "yes" || props['toilets:wheelchair'] === "yes";
                                 const babyCare = props.baby_feeding === "yes" || props.diaper === "yes" || props.changing_table === "yes";
@@ -460,17 +574,17 @@
                                     id: 'osm_' + (props['@id'] || index),
                                     name: finalName,
                                     address: finalAddr,
-                                    district: "其他", 
+                                    district: inferredDistrict, 
                                     lat: lat,
                                     lng: lng,
                                     accessible: accessible,
-                                    hours: props.opening_hours || "10:00 - 22:00 (預估)",
-                                    type: "商場及社區設施",
+                                    hours: props.opening_hours === "24/7" ? "24小時" : (props.opening_hours || "開放時間以現場為準"),
+                                    type: finalType,
                                     babyCare: babyCare,
-                                    remarks: extraRemark ? extraRemark.trim() : "來自 OpenStreetMap 地圖數據",
+                                    remarks: extraRemark ? extraRemark.trim() : "OpenStreetMap 補充數據",
                                     floor: floorInfo,
                                     distance: null,
-                                    isRecommended: checkIsRecommended(finalName, "商場及社區設施", babyCare)
+                                    isRecommended: checkIsRecommended(finalName, finalType, babyCare)
                                 });
                             }
                         });
@@ -509,12 +623,28 @@
                 if (isAccessible && !item.accessible) return false;
                 if (is24Hours && !item.hours.includes('24') && !item.hours.includes('二十四')) return false;
                 if (isBabyCare && !item.babyCare) return false;
-                if (keyword && !item.name.toLowerCase().includes(keyword) && !item.address.toLowerCase().includes(keyword) && !(item.floor && item.floor.toLowerCase().includes(keyword))) return false;
+                if (keyword) {
+                    const matchName = item.name.toLowerCase().includes(keyword);
+                    const matchAddr = item.address.toLowerCase().includes(keyword);
+                    const matchFloor = item.floor && item.floor.toLowerCase().includes(keyword);
+                    const matchDist = item.district && item.district.toLowerCase().includes(keyword);
+                    const matchRemarks = item.remarks && item.remarks.toLowerCase().includes(keyword);
+                    if (!matchName && !matchAddr && !matchFloor && !matchDist && !matchRemarks) return false;
+                }
                 return true;
             });
 
             if (userLocation) {
                 filtered.sort((a, b) => (a.distance || 0) - (b.distance || 0));
+            } else {
+                // 未定位時：將精選商場與推薦項目排在前面，提升瀏覽體驗
+                filtered.sort((a, b) => {
+                    if (a.type === '商場' && b.type !== '商場') return -1;
+                    if (a.type !== '商場' && b.type === '商場') return 1;
+                    if (a.isRecommended && !b.isRecommended) return -1;
+                    if (!a.isRecommended && b.isRecommended) return 1;
+                    return 0;
+                });
             }
 
             const listContainer = document.getElementById('listContainer');
@@ -522,15 +652,16 @@
 
             filtered.forEach(item => {
                 const config = styleConfig[item.type] || { color: '#666', icon: '📍' };
-                const isCommunity = item.remarks.includes("社區會堂") || item.remarks.includes("社區中心") || item.name.includes("社區會堂");
-                const finalLabel = isCommunity ? '🏛️' : config.icon;
+                const finalLabel = config.icon;
 
                 const recommendBadgeHtml = item.isRecommended ? `<span class="recommend-badge">👍 推薦</span>` : '';
-                const floorBadgeHtml = item.floor ? `<span class="floor-badge">📍 ${item.floor}</span>` : '';
+                const isShortFloor = item.floor && item.floor.length <= 10;
+                const floorBadgeHtml = isShortFloor ? `<span class="floor-badge">📍 ${item.floor}</span>` : '';
 
                 const markerClass = item.isRecommended ? 'map-custom-marker recommended' : 'map-custom-marker';
+                const markerColor = item.type === '商場' ? '#ff2d55' : (item.isRecommended ? '#ff9500' : config.color);
                 const customIcon = L.divIcon({
-                    html: `<div class="${markerClass}" style="background-color: ${item.isRecommended ? '#ff9500' : config.color};">${finalLabel}</div>`,
+                    html: `<div class="${markerClass}" style="background-color: ${markerColor};">${finalLabel}</div>`,
                     className: 'leaflet-custom-divicon',
                     iconSize: [30, 30],
                     iconAnchor: [15, 15]
@@ -538,20 +669,23 @@
 
                 let popupContent = `
                     <div class="custom-popup">
-                        <div class="popup-title">${finalLabel} ${item.name} ${recommendBadgeHtml} ${floorBadgeHtml}</div>
+                        <div class="popup-title">${finalLabel} ${item.name} ${recommendBadgeHtml}</div>
                         <div class="popup-text">📍 地址: ${item.address}</div>
-                        <div class="popup-text">🕒 開放: ${item.hours}</div>
                 `;
-                if(item.remarks) popupContent += `<div class="popup-text" style="color:#e03e2d; font-weight:500;">ℹ️ ${item.remarks}</div>`;
-                if (item.distance !== null) popupContent += `<div class="popup-text" style="color:#0071e3; font-weight:600;">🏃 距離: ${item.distance.toFixed(0)} 米</div>`;
+                if (item.floor) popupContent += `<div class="popup-floor">🏢 洗手間樓層: ${item.floor}</div>`;
+                popupContent += `<div class="popup-text">🕒 開放: ${item.hours}</div>`;
+                if (item.remarks) popupContent += `<div class="popup-text" style="color:#d9534f; font-weight:500;">💡 ${item.remarks}</div>`;
+                if (item.distance !== null) popupContent += `<div class="popup-text" style="color:#0071e3; font-weight:600;">🏃 距離: ${item.distance > 1000 ? (item.distance/1000).toFixed(2) + ' 公里' : item.distance.toFixed(0) + ' 米'}</div>`;
                 
                 popupContent += `<div class="popup-badge-container">`;
+                popupContent += `<span class="popup-badge ${item.type === '商場' ? 'badge-mall' : ''}">${item.type}</span>`;
+                if (item.district && item.district !== '其他') popupContent += `<span class="popup-badge">${item.district}</span>`;
                 if (item.accessible) popupContent += `<span class="popup-badge badge-accessible">♿ 無障礙</span>`;
                 if (item.babyCare) popupContent += `<span class="popup-badge badge-baby">🍼 育嬰室</span>`;
                 popupContent += `</div>`;
                 popupContent += `<button class="popup-route-btn" onclick="startRouting(${item.lat}, ${item.lng})">🗺️ 規劃步行路線</button></div>`;
 
-                const marker = L.marker([item.lat, item.lng], { icon: customIcon }).bindPopup(popupContent, { maxWidth: 260 });
+                const marker = L.marker([item.lat, item.lng], { icon: customIcon }).bindPopup(popupContent, { maxWidth: 280 });
                 markersLayer.addLayer(marker);
 
                 const itemDiv = document.createElement('div');
@@ -564,8 +698,10 @@
                         ${distanceStr ? `<div class="item-distance">${distanceStr}</div>` : ''}
                     </div>
                     <div class="item-address">${item.address}</div>
+                    ${item.floor && !isShortFloor ? `<div class="item-floors">🏢 ${item.floor}</div>` : ''}
                     <div class="item-meta">
-                        <span class="popup-badge">${isCommunity ? "社區設施" : item.type}</span>
+                        <span class="popup-badge ${item.type === '商場' ? 'badge-mall' : ''}">${item.type}</span>
+                        ${item.district && item.district !== '其他' ? `<span class="popup-badge">${item.district}</span>` : ''}
                         ${item.accessible ? '<span class="popup-badge badge-accessible">♿</span>' : ''}
                         ${item.babyCare ? '<span class="popup-badge badge-baby">🍼</span>' : ''}
                     </div>
@@ -586,8 +722,9 @@
                 listContainer.appendChild(itemDiv);
             });
 
+            const mallCount = filtered.filter(i => i.type === '商場').length;
             document.getElementById('sidebarTitle').innerText = `設施列表 (${filtered.length})`;
-            document.getElementById('resultCount').innerText = `已為您篩選出 ${filtered.length} 個符合條件的設施地點`;
+            document.getElementById('resultCount').innerText = `已篩選出 ${filtered.length} 個設施地點（包含 ${mallCount} 個商場）`;
         }
 
         function getLiveLocation(callback = null) {
@@ -643,14 +780,21 @@
             const box = document.getElementById('suggestionBox');
             if (!input) { box.style.display = 'none'; return; }
 
-            let matches = toiletData.filter(item => item.name.toLowerCase().includes(input) || item.address.toLowerCase().includes(input)).slice(0, 5);
+            let matches = toiletData.filter(item =>
+                item.name.toLowerCase().includes(input) ||
+                item.address.toLowerCase().includes(input) ||
+                (item.district && item.district.toLowerCase().includes(input)) ||
+                (item.floor && item.floor.toLowerCase().includes(input))
+            ).slice(0, 6);
+
             if (matches.length === 0) { box.style.display = 'none'; return; }
 
             box.innerHTML = '';
             matches.forEach(item => {
                 const div = document.createElement('div');
                 div.className = 'suggestion-item';
-                div.innerText = `${item.name} ${item.floor ? `(${item.floor})` : ''}`;
+                const icon = (styleConfig[item.type] && styleConfig[item.type].icon) || '📍';
+                div.innerText = `${icon} ${item.name} ${item.district && item.district !== '其他' ? `[${item.district}]` : ''}`;
                 div.addEventListener('click', () => {
                     document.getElementById('searchKeyword').value = item.name;
                     box.style.display = 'none';
@@ -692,3 +836,4 @@
     </script>
 </body>
 </html>
+Optimizing map dataset loading priority and deduplication rules
