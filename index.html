@@ -160,7 +160,7 @@ index
         <h1>全港廁所攻略地圖（商場・公廁・康體）</h1>
         
         <div class="search-container">
-            <input type="text" id="searchKeyword" class="search-box" placeholder="搜尋商場、公廁、地址或樓層 (如: 如心、K11、9樓)..." autocomplete="off">
+            <input type="text" id="searchKeyword" class="search-box" placeholder="搜尋商場、公廁、地址或樓層 (如: 啟田、德田、如心、K11)..." autocomplete="off">
             <button class="geo-btn" id="geoBtn" title="定位目前位置">
                 <svg viewBox="0 0 24 24">
                     <path d="M12 2L2 22l10-4 10 4L12 2z"/>
@@ -249,6 +249,28 @@ index
             '體育館': { color: '#af52de', icon: '🏟️' }
         };
 
+        // 18區中心座標（當 OSM 沒有地址文字時，自動按最近座標推斷所屬地區）
+        const districtCenters = [
+            { name: "中西區", lat: 22.2820, lng: 114.1550 },
+            { name: "灣仔區", lat: 22.2775, lng: 114.1815 },
+            { name: "東區", lat: 22.2810, lng: 114.2250 },
+            { name: "南區", lat: 22.2470, lng: 114.1580 },
+            { name: "油尖旺區", lat: 22.3110, lng: 114.1700 },
+            { name: "深水埗區", lat: 22.3310, lng: 114.1590 },
+            { name: "九龍城區", lat: 22.3230, lng: 114.1910 },
+            { name: "黃大仙區", lat: 22.3420, lng: 114.1950 },
+            { name: "觀塘區", lat: 22.3130, lng: 114.2260 },
+            { name: "葵青區", lat: 22.3570, lng: 114.1260 },
+            { name: "荃灣區", lat: 22.3710, lng: 114.1130 },
+            { name: "屯門區", lat: 22.3910, lng: 113.9760 },
+            { name: "元朗區", lat: 22.4450, lng: 114.0220 },
+            { name: "北區", lat: 22.4960, lng: 114.1380 },
+            { name: "大埔區", lat: 22.4510, lng: 114.1690 },
+            { name: "沙田區", lat: 22.3870, lng: 114.1950 },
+            { name: "西貢區", lat: 22.3150, lng: 114.2650 },
+            { name: "離島區", lat: 22.2650, lng: 113.9450 }
+        ];
+
         function initMap() {
             map = L.map('map', { zoomControl: false }).setView([22.3193, 114.1694], 12);
             L.control.zoom({ position: 'bottomright' }).addTo(map);
@@ -274,6 +296,30 @@ index
                 return d + (m / 60) + (s / 3600); 
             }
             return parseFloat(str); 
+        }
+
+        // 從 GeoJSON Geometry 提取中心座標（支援 Point、Polygon、MultiPolygon）
+        function getGeoJsonCenter(geom) {
+            if (!geom || !geom.coordinates) return null;
+            if (geom.type === 'Point') {
+                const lng = parseFloat(geom.coordinates[0]);
+                const lat = parseFloat(geom.coordinates[1]);
+                return (!isNaN(lat) && !isNaN(lng)) ? { lat, lng } : null;
+            }
+            let ring = null;
+            if (geom.type === 'Polygon' && geom.coordinates[0]) {
+                ring = geom.coordinates[0];
+            } else if (geom.type === 'MultiPolygon' && geom.coordinates[0] && geom.coordinates[0][0]) {
+                ring = geom.coordinates[0][0];
+            }
+            if (ring && ring.length > 0) {
+                let sumLat = 0, sumLng = 0;
+                ring.forEach(c => { sumLng += c[0]; sumLat += c[1]; });
+                const lat = sumLat / ring.length;
+                const lng = sumLng / ring.length;
+                return (!isNaN(lat) && !isNaN(lng)) ? { lat, lng } : null;
+            }
+            return null;
         }
 
         function extractFloor(address, name) {
@@ -309,31 +355,59 @@ index
             return false;
         }
 
-        // 輔助：從 OSM 屬性嘗試推斷香港 18 區
-        function inferDistrictFromText(text) {
-            if (!text) return "其他";
+        // 🛡️ 商場專用去重：避免 osm_malls.geojson 與 malls.json 重複
+        function isDuplicateMall(lat, lng, name) {
+            const cleanName = name.replace(/\s+/g, '').toLowerCase();
+            for (let item of toiletData) {
+                if (item.type !== '商場') continue;
+                const dist = calculateDistance(lat, lng, item.lat, item.lng);
+                if (dist < 100) return true;
+                const existingName = item.name.replace(/\s+/g, '').toLowerCase();
+                if (cleanName.length >= 2 && (existingName.includes(cleanName) || cleanName.includes(existingName))) {
+                    if (dist < 500) return true;
+                }
+            }
+            return false;
+        }
+
+        // 輔助：從文字推斷香港 18 區，若無則按座標自動歸類至最近地區
+        function inferDistrict(text, lat, lng) {
+            const t = text || "";
             const rules = [
                 { d: "中西區", kws: ["中環", "上環", "西環", "金鐘", "堅尼地城", "半山", "山頂", "Central", "Sheung Wan", "Admiralty"] },
                 { d: "灣仔區", kws: ["灣仔", "銅鑼灣", "跑馬地", "大坑", "天后", "Wan Chai", "Causeway Bay"] },
-                { d: "東區", kws: ["北角", "鰂魚涌", "太古", "西灣河", "筲箕灣", "柴灣", "小西灣", "炮台山", "杏花", "North Point", "Quarry Bay", "Chai Wan"] },
-                { d: "南區", kws: ["香港仔", "黃竹坑", "鴨脷洲", "赤柱", "淺水灣", "薄扶林", "數碼港", "石澳", "Aberdeen", "Stanley"] },
-                { d: "油尖旺區", kws: ["尖沙咀", "旺角", "油麻地", "佐敦", "大角咀", "太子", "柯士甸", "Tsim Sha Tsui", "Mong Kok", "Jordan"] },
-                { d: "深水埗區", kws: ["深水埗", "長沙灣", "荔枝角", "美孚", "石硤尾", "南昌", "Sham Shui Po", "Cheung Sha Wan"] },
-                { d: "九龍城區", kws: ["九龍城", "紅磡", "土瓜灣", "何文田", "啟德", "九龍塘", "黃埔", "Hung Hom", "Kowloon City", "Kai Tak"] },
-                { d: "黃大仙區", kws: ["黃大仙", "鑽石山", "新蒲崗", "慈雲山", "樂富", "彩虹", "橫頭磡", "Wong Tai Sin"] },
-                { d: "觀塘區", kws: ["觀塘", "九龍灣", "牛頭角", "藍田", "油塘", "秀茂坪", "鯉魚門", "Kwun Tong", "Kowloon Bay"] },
-                { d: "葵青區", kws: ["葵涌", "葵芳", "葵興", "青衣", "Kwai Chung", "Tsing Yi"] },
-                { d: "荃灣區", kws: ["荃灣", "深井", "馬灣", "汀九", "老圍", "Tsuen Wan"] },
-                { d: "屯門區", kws: ["屯門", "兆康", "黃金海岸", "Tuen Mun"] },
-                { d: "元朗區", kws: ["元朗", "天水圍", "錦田", "流浮山", "洪水橋", "Yuen Long", "Tin Shui Wai"] },
-                { d: "北區", kws: ["上水", "粉嶺", "沙頭角", "打鼓嶺", "古洞", "鹿頸", "Sheung Shui", "Fanling"] },
-                { d: "大埔區", kws: ["大埔", "大美督", "太和", "科學園", "Tai Po"] },
-                { d: "沙田區", kws: ["沙田", "大圍", "馬鞍山", "火炭", "馬料水", "小瀝源", "Sha Tin", "Tai Wai", "Ma On Shan"] },
-                { d: "西貢區", kws: ["將軍澳", "坑口", "寶琳", "調景嶺", "康城", "西貢", "清水灣", "Sai Kung", "Tseung Kwan O"] },
-                { d: "離島區", kws: ["東涌", "大嶼山", "大澳", "梅窩", "長洲", "坪洲", "南丫島", "機場", "昂坪", "欣澳", "愉景灣", "Tung Chung", "Lantau"] }
+                { d: "東區", kws: ["北角", "鰂魚涌", "太古", "西灣河", "筲箕灣", "柴灣", "小西灣", "炮台山", "杏花", "康怡", "North Point", "Quarry Bay", "Chai Wan"] },
+                { d: "南區", kws: ["香港仔", "黃竹坑", "鴨脷洲", "赤柱", "淺水灣", "薄扶林", "數碼港", "石澳", "海怡", "置富", "華富", "Aberdeen", "Stanley"] },
+                { d: "油尖旺區", kws: ["尖沙咀", "旺角", "油麻地", "佐敦", "大角咀", "太子", "柯士甸", "奧海", "Tsim Sha Tsui", "Mong Kok", "Jordan"] },
+                { d: "深水埗區", kws: ["深水埗", "長沙灣", "荔枝角", "美孚", "石硤尾", "南昌", "海麗", "蘇屋", "Sham Shui Po", "Cheung Sha Wan"] },
+                { d: "九龍城區", kws: ["九龍城", "紅磡", "土瓜灣", "何文田", "啟德", "九龍塘", "黃埔", "愛民", "晴朗", "Hung Hom", "Kowloon City", "Kai Tak"] },
+                { d: "黃大仙區", kws: ["黃大仙", "鑽石山", "新蒲崗", "慈雲山", "樂富", "彩虹", "橫頭磡", "竹園", "鳳德", "Wong Tai Sin"] },
+                { d: "觀塘區", kws: ["觀塘", "九龍灣", "牛頭角", "藍田", "啟田", "德田", "平田", "匯景", "油塘", "秀茂坪", "鯉魚門", "麗港城", "順天", "安達", "安泰", "Kwun Tong", "Kowloon Bay", "Lam Tin"] },
+                { d: "葵青區", kws: ["葵涌", "葵芳", "葵興", "青衣", "長發", "石蔭", "大窩口", "Kwai Chung", "Tsing Yi"] },
+                { d: "荃灣區", kws: ["荃灣", "深井", "馬灣", "汀九", "老圍", "麗城", "愉景新城", "Tsuen Wan"] },
+                { d: "屯門區", kws: ["屯門", "兆康", "黃金海岸", "良景", "安定", "友愛", "山景", "大興", "蝴蝶", "Tuen Mun"] },
+                { d: "元朗區", kws: ["元朗", "天水圍", "錦田", "流浮山", "洪水橋", "天耀", "天瑞", "天盛", "頌富", "Yuen Long", "Tin Shui Wai"] },
+                { d: "北區", kws: ["上水", "粉嶺", "沙頭角", "打鼓嶺", "古洞", "鹿頸", "彩園", "花都", "牽晴間", "Sheung Shui", "Fanling"] },
+                { d: "大埔區", kws: ["大埔", "大美督", "太和", "科學園", "富善", "富亨", "運頭塘", "Tai Po"] },
+                { d: "沙田區", kws: ["沙田", "大圍", "馬鞍山", "火炭", "馬料水", "小瀝源", "禾輋", "瀝源", "廣源", "第一城", "石門", "頌安", "耀安", "Sha Tin", "Tai Wai", "Ma On Shan"] },
+                { d: "西貢區", kws: ["將軍澳", "坑口", "寶琳", "調景嶺", "康城", "西貢", "清水灣", "尚德", "彩明", "厚德", "新都城", "Sai Kung", "Tseung Kwan O"] },
+                { d: "離島區", kws: ["東涌", "大嶼山", "大澳", "梅窩", "長洲", "坪洲", "南丫島", "機場", "昂坪", "欣澳", "愉景灣", "逸東", "富東", "Tung Chung", "Lantau"] }
             ];
             for (let r of rules) {
-                if (r.kws.some(k => text.includes(k))) return r.d;
+                if (r.kws.some(k => t.includes(k))) return r.d;
+            }
+            // Fallback：按座標搵最近地區
+            if (lat && lng) {
+                let best = "其他";
+                let minDist = Infinity;
+                for (let c of districtCenters) {
+                    const d = calculateDistance(lat, lng, c.lat, c.lng);
+                    if (d < minDist) {
+                        minDist = d;
+                        best = c.name;
+                    }
+                }
+                return best;
             }
             return "其他";
         }
@@ -377,7 +451,8 @@ index
                                     remarks: (item.Remarks_tc || "").trim(),
                                     floor: (item.Floors_tc || extractFloor(addr, nm) || "").trim() || null,
                                     distance: null,
-                                    isRecommended: checkIsRecommended(nm, "商場", baby, item.Recommended === true)
+                                    isRecommended: checkIsRecommended(nm, "商場", baby, item.Recommended === true),
+                                    isCurated: true
                                 });
                             }
                         });
@@ -385,7 +460,63 @@ index
                 }
             } catch (e) { console.warn("malls.json 讀取跳過或檔案未就位", e); }
 
-            // 🚽 引擎 2：toilets.xml（食環署官方公廁）
+            // 🛍️ 引擎 2：osm_malls.geojson（全港屋邨及各區商場完整補充庫）
+            try {
+                const osmMallResponse = await fetch('osm_malls.geojson');
+                if (osmMallResponse.ok) {
+                    const osmMallData = await osmMallResponse.json();
+                    if (osmMallData && osmMallData.features) {
+                        osmMallData.features.forEach((feature, index) => {
+                            const props = feature.properties || {};
+                            if (props.abandoned === "yes" || props.disused === "yes") return;
+
+                            const center = getGeoJsonCenter(feature.geometry);
+                            if (!center) return;
+
+                            const rawName = (
+                                props['name:zh-HK'] || props['name:zh-Hant'] || props['name:zh'] ||
+                                props['name:yue'] || props.name || props['name:en'] || ''
+                            ).trim();
+                            if (!rawName) return; // 跳過沒有名稱的匿名商場多邊形
+
+                            // 🛡️ 去重：若已存在於 malls.json 精選庫或鄰近重複點位則跳過
+                            if (isDuplicateMall(center.lat, center.lng, rawName)) return;
+
+                            let addr = props['addr:full'] || '';
+                            if (!addr) {
+                                const street = props['addr:street:zh'] || props['addr:street'] || props['addr:place'] || '';
+                                const num = props['addr:housenumber'] || '';
+                                addr = street ? (street + (num ? ' ' + num : '')) : '商場公用洗手間（OpenStreetMap 標記）';
+                            }
+
+                            const district = inferDistrict(rawName + " " + addr + " " + (props['addr:city'] || ''), center.lat, center.lng);
+                            const accessible = props.wheelchair === "yes" || props['toilets:wheelchair'] === "yes";
+                            const babyCare = props.baby_feeding === "yes" || props.diaper === "yes" || props.changing_table === "yes";
+                            const hours = props.opening_hours === "24/7" ? "24小時" : (props.opening_hours || "約 07:00 - 23:00（以商場為準）");
+
+                            toiletData.push({
+                                id: 'osm_mall_' + (props['@id'] || index),
+                                name: rawName,
+                                address: addr,
+                                district: district,
+                                lat: center.lat,
+                                lng: center.lng,
+                                accessible: accessible,
+                                hours: hours,
+                                type: "商場",
+                                babyCare: babyCare,
+                                remarks: "一般設有商場公用洗手間（實際樓層以現場指示為準）",
+                                floor: props.level ? (props.level + " 樓") : null,
+                                distance: null,
+                                isRecommended: checkIsRecommended(rawName, "商場", babyCare, false),
+                                isCurated: false
+                            });
+                        });
+                    }
+                }
+            } catch (e) { console.warn("osm_malls.geojson 讀取跳過或檔案未就位", e); }
+
+            // 🚽 引擎 3：toilets.xml（食環署官方公廁）
             try {
                 const xmlResponse = await fetch('toilets.xml');
                 if (xmlResponse.ok) {
@@ -428,7 +559,7 @@ index
                 }
             } catch (e) { console.warn("toilets.xml 跳過", e); }
 
-            // 🏟️ 引擎 3：facility-sc.json（康文署體育館）
+            // 🏟️ 引擎 4：facility-sc.json（康文署體育館）
             try {
                 const gymResponse = await fetch('facility-sc.json'); 
                 if (gymResponse.ok) {
@@ -458,7 +589,7 @@ index
                 }
             } catch (e) { console.error("體育館數據錯誤", e); }
 
-            // 🏛️ 引擎 4：toilets.json（社區會堂及其他設施）
+            // 🏛️ 引擎 5：toilets.json（社區會堂及其他設施）
             try {
                 const jsonResponse = await fetch('toilets.json');
                 if (jsonResponse.ok) {
@@ -490,7 +621,7 @@ index
                 }
             } catch (e) { console.warn("toilets.json 跳過", e); }
 
-            // 🚀 引擎 5：export.geojson（OpenStreetMap 補充數據，已加入廢棄/禁區過濾與智能分類）
+            // 🚀 引擎 6：export.geojson（OpenStreetMap 補充洗手間數據，已加入廢棄/禁區過濾與智能分類）
             try {
                 const geoResponse = await fetch('export.geojson');
                 if (geoResponse.ok) {
@@ -498,7 +629,6 @@ index
                     if (geoData && geoData.features) {
                         geoData.features.forEach((feature, index) => {
                             const props = feature.properties || {};
-                            const geom = feature.geometry || {};
 
                             // 🚫 過濾已廢棄、已拆卸、私人或不對外開放／禁區點位
                             if (
@@ -512,81 +642,65 @@ index
                                 return;
                             }
 
-                            let lat = null, lng = null;
+                            const center = getGeoJsonCenter(feature.geometry);
+                            if (!center) return;
+                            const lat = center.lat, lng = center.lng;
 
-                            if (geom.type === 'Point' && geom.coordinates) {
-                                lng = parseFloat(geom.coordinates[0]);
-                                lat = parseFloat(geom.coordinates[1]);
-                            } else if (geom.type === 'Polygon' && geom.coordinates && geom.coordinates[0]) {
-                                let coords = geom.coordinates[0];
-                                let sumLat = 0, sumLng = 0;
-                                coords.forEach(coord => {
-                                    sumLng += coord[0];
-                                    sumLat += coord[1];
-                                });
-                                lng = sumLng / coords.length;
-                                lat = sumLat / coords.length;
+                            if (isDuplicateLocation(lat, lng, 35)) {
+                                return; 
                             }
 
-                            if (lat && lng && !isNaN(lat) && !isNaN(lng)) {
-                                // 🛡️ 關鍵防撞防重疊檢測（與已載入的商場或政府公廁重疊則跳過）
-                                if (isDuplicateLocation(lat, lng, 35)) {
-                                    return; 
-                                }
-
-                                let rawName = props['name:zh'] || props['name:zh-HK'] || props['name:yue'] || props['name:zh_CN'] || props.name || '';
-                                if (!rawName && props['addr:housename']) {
-                                    rawName = props['addr:housename'] + "洗手間";
-                                }
-
-                                // 🏷️ 智能分類：避免將食環署公廁／公園廁所錯誤歸入商場
-                                const op = String(props.operator || props['operator:short'] || props.owner || '');
-                                const isFEHD = op.includes("FEHD") || op.includes("食環署") || op.includes("食物環境衞生署") || rawName.includes("公廁") || rawName.includes("旱廁") || rawName.includes("尿廁");
-                                const isMallLike = /商場|廣場|Mall|Plaza|Centre|Center/i.test(rawName) || props.indoor === "yes" || props.indoor === "room";
-
-                                let finalType = "社區設施";
-                                if (isFEHD) {
-                                    finalType = "公廁";
-                                } else if (isMallLike) {
-                                    finalType = "商場";
-                                }
-
-                                const finalName = rawName ? rawName.trim() : (finalType === "公廁" ? "公廁（地圖標記）" : "社區/公園洗手間");
-
-                                let finalAddr = props['addr:full'] || "";
-                                if (!finalAddr) {
-                                    const street = props['addr:street'] || props['addr:place'] || "";
-                                    const houseNum = props['addr:housenumber'] || "";
-                                    finalAddr = street ? (street + (houseNum ? " " + houseNum : "")) : "群眾地圖標記點位";
-                                }
-
-                                const inferredDistrict = inferDistrictFromText(finalName + " " + finalAddr + " " + (props['addr:city'] || ""));
-
-                                let floorInfo = props.level ? (props.level + " 樓") : extractFloor(finalAddr, finalName);
-                                let extraRemark = "";
-                                if (props.fee === "yes") extraRemark += " [⚠️此設施需收費]";
-                                if (props.indoor === "yes" || props.indoor === "room") extraRemark += " [室內設施]";
-
-                                const accessible = props.wheelchair === "yes" || props['toilets:wheelchair'] === "yes";
-                                const babyCare = props.baby_feeding === "yes" || props.diaper === "yes" || props.changing_table === "yes";
-
-                                toiletData.push({
-                                    id: 'osm_' + (props['@id'] || index),
-                                    name: finalName,
-                                    address: finalAddr,
-                                    district: inferredDistrict, 
-                                    lat: lat,
-                                    lng: lng,
-                                    accessible: accessible,
-                                    hours: props.opening_hours === "24/7" ? "24小時" : (props.opening_hours || "開放時間以現場為準"),
-                                    type: finalType,
-                                    babyCare: babyCare,
-                                    remarks: extraRemark ? extraRemark.trim() : "OpenStreetMap 補充數據",
-                                    floor: floorInfo,
-                                    distance: null,
-                                    isRecommended: checkIsRecommended(finalName, finalType, babyCare)
-                                });
+                            let rawName = props['name:zh'] || props['name:zh-HK'] || props['name:yue'] || props['name:zh_CN'] || props.name || '';
+                            if (!rawName && props['addr:housename']) {
+                                rawName = props['addr:housename'] + "洗手間";
                             }
+
+                            const op = String(props.operator || props['operator:short'] || props.owner || '');
+                            const isFEHD = op.includes("FEHD") || op.includes("食環署") || op.includes("食物環境衞生署") || rawName.includes("公廁") || rawName.includes("旱廁") || rawName.includes("尿廁");
+                            const isMallLike = /商場|廣場|Mall|Plaza|Centre|Center/i.test(rawName) || props.indoor === "yes" || props.indoor === "room";
+
+                            let finalType = "社區設施";
+                            if (isFEHD) {
+                                finalType = "公廁";
+                            } else if (isMallLike) {
+                                finalType = "商場";
+                            }
+
+                            const finalName = rawName ? rawName.trim() : (finalType === "公廁" ? "公廁（地圖標記）" : "社區/公園洗手間");
+
+                            let finalAddr = props['addr:full'] || "";
+                            if (!finalAddr) {
+                                const street = props['addr:street'] || props['addr:place'] || "";
+                                const houseNum = props['addr:housenumber'] || "";
+                                finalAddr = street ? (street + (houseNum ? " " + houseNum : "")) : "群眾地圖標記點位";
+                            }
+
+                            const inferredDistrict = inferDistrict(finalName + " " + finalAddr + " " + (props['addr:city'] || ""), lat, lng);
+
+                            let floorInfo = props.level ? (props.level + " 樓") : extractFloor(finalAddr, finalName);
+                            let extraRemark = "";
+                            if (props.fee === "yes") extraRemark += " [⚠️此設施需收費]";
+                            if (props.indoor === "yes" || props.indoor === "room") extraRemark += " [室內設施]";
+
+                            const accessible = props.wheelchair === "yes" || props['toilets:wheelchair'] === "yes";
+                            const babyCare = props.baby_feeding === "yes" || props.diaper === "yes" || props.changing_table === "yes";
+
+                            toiletData.push({
+                                id: 'osm_' + (props['@id'] || index),
+                                name: finalName,
+                                address: finalAddr,
+                                district: inferredDistrict, 
+                                lat: lat,
+                                lng: lng,
+                                accessible: accessible,
+                                hours: props.opening_hours === "24/7" ? "24小時" : (props.opening_hours || "開放時間以現場為準"),
+                                type: finalType,
+                                babyCare: babyCare,
+                                remarks: extraRemark ? extraRemark.trim() : "OpenStreetMap 補充數據",
+                                floor: floorInfo,
+                                distance: null,
+                                isRecommended: checkIsRecommended(finalName, finalType, babyCare)
+                            });
                         });
                     }
                 }
@@ -637,8 +751,10 @@ index
             if (userLocation) {
                 filtered.sort((a, b) => (a.distance || 0) - (b.distance || 0));
             } else {
-                // 未定位時：將精選商場與推薦項目排在前面，提升瀏覽體驗
+                // 未定位時：優先排精選商場 -> 其他商場 -> 推薦項目
                 filtered.sort((a, b) => {
+                    if (a.isCurated && !b.isCurated) return -1;
+                    if (!a.isCurated && b.isCurated) return 1;
                     if (a.type === '商場' && b.type !== '商場') return -1;
                     if (a.type !== '商場' && b.type === '商場') return 1;
                     if (a.isRecommended && !b.isRecommended) return -1;
@@ -836,4 +952,4 @@ index
     </script>
 </body>
 </html>
-Optimizing map dataset loading priority and deduplication rules
+Integrating new shopping center data
