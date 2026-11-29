@@ -966,6 +966,28 @@
             });
         }
 
+        // 平滑聚焦地圖：避免重複點擊同一地點時觸發 flyTo 抖動／回彈
+        function focusMapOn(lat, lng, targetZoom = 16) {
+            if (!map) return;
+            const currentCenter = map.getCenter();
+            const currentZoom = map.getZoom();
+            const dist = calculateDistance(currentCenter.lat, currentCenter.lng, lat, lng);
+            const desiredZoom = Math.max(currentZoom, targetZoom);
+
+            // 若畫面已對準該地點（30米內）且縮放級別足夠，直接略過動畫避免抖動
+            if (dist < 30 && currentZoom >= targetZoom) {
+                return;
+            }
+
+            map.stop();
+            // 距離很近且縮放級別相同時，用 panTo 平滑平移，避免 flyTo 拋物線回彈
+            if (dist < 250 && currentZoom === desiredZoom) {
+                map.panTo([lat, lng], { animate: true, duration: 0.35 });
+            } else {
+                map.flyTo([lat, lng], desiredZoom, { duration: 0.65 });
+            }
+        }
+
         function parseCoordinate(coordStr) {
             if (!coordStr) return 0;
             const str = String(coordStr).trim();
@@ -1481,7 +1503,7 @@
                 const marker = L.marker([item.lat, item.lng], { icon });
                 marker.on('click', (e) => {
                     L.DomEvent.stopPropagation(e);
-                    map.flyTo([item.lat, item.lng], Math.max(map.getZoom(), 16), { duration: 0.6 });
+                    focusMapOn(item.lat, item.lng, 16);
                     openDetailSheet(item);
                 });
                 markersToAdd.push(marker);
@@ -1525,7 +1547,7 @@
                     card.addEventListener('click', () => {
                         document.querySelectorAll('.facility-card').forEach(c => c.classList.remove('selected'));
                         card.classList.add('selected');
-                        map.flyTo([item.lat, item.lng], 16, { duration: 0.75 });
+                        focusMapOn(item.lat, item.lng, 16);
                         openDetailSheet(item);
                     });
                     frag.appendChild(card);
@@ -1567,7 +1589,7 @@
             const goNearest = () => {
                 if (filteredData.length === 0) { showToast("附近暫無符合條件的設施"); return; }
                 const nearest = filteredData[0];
-                map.flyTo([nearest.lat, nearest.lng], 16, { duration: 0.8 });
+                focusMapOn(nearest.lat, nearest.lng, 16);
                 openDetailSheet(nearest);
                 startRouting(nearest.lat, nearest.lng, nearest.name);
             };
@@ -1641,7 +1663,7 @@
                     inputEl.value = item.name;
                     box.style.display = 'none';
                     filterData();
-                    map.flyTo([item.lat, item.lng], 16, { duration: 0.75 });
+                    focusMapOn(item.lat, item.lng, 16);
                     openDetailSheet(item);
                 });
                 box.appendChild(div);
