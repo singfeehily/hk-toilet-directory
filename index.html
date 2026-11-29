@@ -871,7 +871,6 @@
 
     <script>
         let map;
-        let tileLayerLight, tileLayerDark;
         let markersCluster;
         let toiletData = [];
         let filteredData = [];
@@ -879,9 +878,21 @@
         let userLocation = null;
         let userMarker = null;
         let routingControl = null;
-        let activeItem = null;
-        let isDarkMode = localStorage.getItem('hk_toilet_theme') === 'dark';
-        let favorites = new Set(JSON.parse(localStorage.getItem('hk_toilet_favs') || '[]'));
+
+        function safeStorageGet(key, fallback = null) {
+            try { return localStorage.getItem(key); } catch (e) { return fallback; }
+        }
+        function safeStorageSet(key, val) {
+            try { localStorage.setItem(key, val); } catch (e) {}
+        }
+
+        let isDarkMode = safeStorageGet('hk_toilet_theme') === 'dark';
+        let favorites = (() => {
+            try {
+                const parsed = JSON.parse(safeStorageGet('hk_toilet_favs') || '[]');
+                return new Set(Array.isArray(parsed) ? parsed : []);
+            } catch (e) { return new Set(); }
+        })();
 
         const recommendedKeywords = [
             "蘭桂坊", "中山紀念公園", "天水圍社區會堂", "屯門市廣場", "希慎廣場", "圓方",
@@ -1064,6 +1075,13 @@
             return "其他";
         }
 
+        function cleanRemark(str) {
+            if (!str) return "";
+            const s = String(str).trim();
+            if (!s || /^(n\/a|na|none|null|-+|無)$/i.test(s)) return "";
+            return s;
+        }
+
         async function fetchToiletData() {
             toiletData = [];
             const districtMap = {
@@ -1074,95 +1092,101 @@
                 'ST': '沙田區', 'TM': '屯門區', 'YL': '元朗區'
             };
 
-            // 引擎 1：malls.json
-            try {
-                const res = await fetch('malls.json');
-                if (res.ok) {
-                    const raw = await res.json();
-                    if (Array.isArray(raw)) {
-                        raw.forEach((item, idx) => {
-                            if (!item) return;
-                            const lat = parseFloat(item.Latitude), lng = parseFloat(item.Longitude);
-                            if (!isNaN(lat) && !isNaN(lng)) {
-                                const nm = (item.Name_tc || "未命名商場").trim();
-                                const addr = (item.Address_tc || "暫無地址").trim();
-                                const baby = item.Baby_care === "設有" || item.Baby_care === "Yes" || item.Baby_care === true;
-                                const acc = item.Barrier_free_access === "設有" || item.Barrier_free_access === "Yes" || item.Barrier_free_access === true;
-                                toiletData.push({
-                                    id: 'mall_curated_' + idx, name: nm, address: addr,
-                                    district: (item.District_tc || "其他").trim(), lat, lng,
-                                    accessible: acc, hours: item.Opening_hours_tc || "10:00 - 22:00",
-                                    type: "商場", babyCare: baby, remarks: (item.Remarks_tc || "").trim(),
-                                    floor: (item.Floors_tc || extractFloor(addr, nm) || "").trim() || null,
-                                    distance: null, isRecommended: checkIsRecommended(nm, "商場", baby, item.Recommended === true),
-                                    isCurated: true
-                                });
-                            }
+            // 並行下載全部 7 個數據檔，大幅縮短手機及桌面首屏載入時間
+            const fetchJsonSafe = (url) => fetch(url).then(r => r.ok ? r.json() : null).catch(() => null);
+            const fetchTextSafe = (url) => fetch(url).then(r => r.ok ? r.text() : null).catch(() => null);
+
+            const [
+                mallRaw,
+                mallFloorsPatchRaw,
+                osmMallData,
+                xmlText,
+                gymRaw,
+                jsonRaw,
+                geoData
+            ] = await Promise.all([
+                fetchJsonSafe('malls.json'),
+                fetchJsonSafe('mall_floors.json'),
+                fetchJsonSafe('osm_malls.geojson'),
+                fetchTextSafe('toilets.xml'),
+                fetchJsonSafe('facility-sc.json'),
+                fetchJsonSafe('toilets.json'),
+                fetchJsonSafe('export.geojson')
+            ]);
+
+            const mallFloorsPatch = (mallFloorsPatchRaw && typeof mallFloorsPatchRaw === 'object') ? mallFloorsPatchRaw : {};
+
+            // 引擎 1：malls.json（精選商場庫，最優先）
+            if (Array.isArray(mallRaw)) {
+                mallRaw.forEach((item, idx) => {
+                    if (!item) return;
+                    const lat = parseFloat(item.Latitude), lng = parseFloat(item.Longitude);
+                    if (!isNaN(lat) && !isNaN(lng)) {
+                        const nm = (item.Name_tc || "未命名商場").trim();
+                        const addr = (item.Address_tc || "暫無地址").trim();
+                        const baby = item.Baby_care === "設有" || item.Baby_care === "Yes" || item.Baby_care === true;
+                        const acc = item.Barrier_free_access === "設有" || item.Barrier_free_access === "Yes" || item.Barrier_free_access === true;
+                        toiletData.push({
+                            id: 'mall_curated_' + idx, name: nm, address: addr,
+                            district: (item.District_tc || "其他").trim(), lat, lng,
+                            accessible: acc, hours: item.Opening_hours_tc || "10:00 - 22:00",
+                            type: "商場", babyCare: baby, remarks: cleanRemark(item.Remarks_tc),
+                            floor: (item.Floors_tc || extractFloor(addr, nm) || "").trim() || null,
+                            distance: null, isRecommended: checkIsRecommended(nm, "商場", baby, item.Recommended === true),
+                            isCurated: true
                         });
                     }
-                }
-            } catch (e) { console.warn("malls.json 跳過", e); }
+                });
+            }
 
-            // 載入樓層補丁：mall_floors.json
-            let mallFloorsPatch = {};
-            try {
-                const pRes = await fetch('mall_floors.json');
-                if (pRes.ok) mallFloorsPatch = await pRes.json();
-            } catch (e) { console.warn("mall_floors.json 跳過", e); }
+            // 引擎 2：osm_malls.geojson + mall_floors.json 樓層補丁
+            if (osmMallData && Array.isArray(osmMallData.features)) {
+                osmMallData.features.forEach((feature, idx) => {
+                    const props = feature.properties || {};
+                    if (props.abandoned === "yes" || props.disused === "yes") return;
+                    const center = getGeoJsonCenter(feature.geometry);
+                    if (!center) return;
+                    const rawName = (props['name:zh-HK'] || props['name:zh-Hant'] || props['name:zh'] || props['name:yue'] || props.name || props['name:en'] || '').trim();
+                    if (!rawName || isDuplicateMall(center.lat, center.lng, rawName)) return;
 
-            // 引擎 2：osm_malls.geojson
-            try {
-                const res = await fetch('osm_malls.geojson');
-                if (res.ok) {
-                    const data = await res.json();
-                    if (data && data.features) {
-                        data.features.forEach((feature, idx) => {
-                            const props = feature.properties || {};
-                            if (props.abandoned === "yes" || props.disused === "yes") return;
-                            const center = getGeoJsonCenter(feature.geometry);
-                            if (!center) return;
-                            const rawName = (props['name:zh-HK'] || props['name:zh-Hant'] || props['name:zh'] || props['name:yue'] || props.name || props['name:en'] || '').trim();
-                            if (!rawName || isDuplicateMall(center.lat, center.lng, rawName)) return;
-
-                            const patch = mallFloorsPatch[rawName] || null;
-                            let addr = (patch && patch.address) ? patch.address : (props['addr:full'] || '');
-                            if (!addr) {
-                                const street = props['addr:street:zh'] || props['addr:street'] || props['addr:place'] || '';
-                                const num = props['addr:housenumber'] || '';
-                                addr = street ? (street + (num ? ' ' + num : '')) : '';
-                            }
-                            const district = (patch && patch.district) ? patch.district : inferDistrict(rawName + " " + addr + " " + (props['addr:city'] || ''), center.lat, center.lng);
-                            if (!addr) addr = (district && district !== '其他') ? `${district}（請參考地圖位置）` : '請參考地圖位置';
-
-                            const acc = (patch && typeof patch.accessible === 'boolean') ? patch.accessible : (props.wheelchair === "yes" || props['toilets:wheelchair'] === "yes");
-                            const baby = (patch && typeof patch.babyCare === 'boolean') ? patch.babyCare : (props.baby_feeding === "yes" || props.diaper === "yes" || props.changing_table === "yes");
-                            const hours = props.opening_hours === "24/7" ? "24小時" : (props.opening_hours || "約 07:00 - 23:00（以商場為準）");
-                            const finalFloor = (patch && patch.floors) ? patch.floors : (props.level ? (props.level + " 樓") : null);
-                            const finalRemarks = (patch && patch.remarks) ? patch.remarks : "一般設有商場公用洗手間（實際樓層以現場指示為準）";
-
-                            toiletData.push({
-                                id: 'osm_mall_' + (props['@id'] || idx), name: rawName, address: addr,
-                                district, lat: center.lat, lng: center.lng, accessible: acc,
-                                hours, type: "商場", babyCare: baby, remarks: finalRemarks,
-                                floor: finalFloor, distance: null,
-                                isRecommended: checkIsRecommended(rawName, "商場", baby, false),
-                                isCurated: Boolean(patch && patch.floors)
-                            });
-                        });
+                    const patch = mallFloorsPatch[rawName] || null;
+                    let addr = (patch && patch.address) ? patch.address : (props['addr:full'] || '');
+                    if (!addr) {
+                        const street = props['addr:street:zh'] || props['addr:street'] || props['addr:place'] || '';
+                        const num = props['addr:housenumber'] || '';
+                        addr = street ? (street + (num ? ' ' + num : '')) : '';
                     }
-                }
-            } catch (e) { console.warn("osm_malls.geojson 跳過", e); }
+                    const district = (patch && patch.district) ? patch.district : inferDistrict(rawName + " " + addr + " " + (props['addr:city'] || ''), center.lat, center.lng);
+                    if (!addr) addr = (district && district !== '其他') ? `${district}（請參考地圖位置）` : '請參考地圖位置';
 
-            // 引擎 3：toilets.xml
-            try {
-                const res = await fetch('toilets.xml');
-                if (res.ok) {
-                    const xmlText = await res.text();
+                    const acc = (patch && typeof patch.accessible === 'boolean') ? patch.accessible : (props.wheelchair === "yes" || props['toilets:wheelchair'] === "yes");
+                    const baby = (patch && typeof patch.babyCare === 'boolean') ? patch.babyCare : (props.baby_feeding === "yes" || props.diaper === "yes" || props.changing_table === "yes");
+                    const hours = props.opening_hours === "24/7" ? "24小時" : (props.opening_hours || "約 07:00 - 23:00（以商場為準）");
+                    const finalFloor = (patch && patch.floors) ? patch.floors : (props.level ? (props.level + " 樓") : null);
+                    const finalRemarks = (patch && cleanRemark(patch.remarks)) ? cleanRemark(patch.remarks) : "一般設有商場公用洗手間（實際樓層以現場指示為準）";
+
+                    toiletData.push({
+                        id: 'osm_mall_' + (props['@id'] || idx), name: rawName, address: addr,
+                        district, lat: center.lat, lng: center.lng, accessible: acc,
+                        hours, type: "商場", babyCare: baby, remarks: finalRemarks,
+                        floor: finalFloor, distance: null,
+                        isRecommended: checkIsRecommended(rawName, "商場", baby, false),
+                        isCurated: Boolean(patch && patch.floors)
+                    });
+                });
+            }
+
+            // 引擎 3：toilets.xml（食環署官方數據 — 嚴格過濾非廁所設施，踢走垃圾站/街市/墳場等）
+            if (xmlText) {
+                try {
+                    const allowedXmlTypes = new Set(['toilet', 'ap', 'portable_toilet', 'mobile_toilet', 'mall', 'bath']);
                     const xmlDoc = new DOMParser().parseFromString(xmlText, 'text/xml');
                     const maps = xmlDoc.getElementsByTagName('map');
                     for (let i = 0; i < maps.length; i++) {
                         const node = maps[i];
-                        const type = node.getElementsByTagName('map_type')[0]?.textContent || '';
+                        const type = (node.getElementsByTagName('map_type')[0]?.textContent || '').trim().toLowerCase();
+                        if (!allowedXmlTypes.has(type)) continue;
+
                         let finalType = "公廁";
                         if (type === "mobile_toilet" || type === "portable_toilet") finalType = "流動便溺設施";
                         else if (type === "mall") finalType = "商場";
@@ -1176,128 +1200,114 @@
                             const addr = (node.getElementsByTagName('address_c')[0]?.textContent || "暫無地址").trim();
                             const nm = (node.getElementsByTagName('name_c')[0]?.textContent || "未命名設施").trim();
                             const baby = node.getElementsByTagName('baby_care')[0]?.textContent === "Yes";
+                            const rawRemark = cleanRemark(node.getElementsByTagName('remarks_c')[0]?.textContent);
+                            const typeNote = type === 'ap' ? '旱廁設施' : (type === 'bath' ? '公共浴室' : '');
+                            const finalRemark = [typeNote, rawRemark].filter(Boolean).join('・');
+
                             toiletData.push({
                                 id: 'xml_' + (node.getElementsByTagName('mapID')[0]?.textContent || i),
                                 name: nm, address: addr, district: finalDistrict, lat, lng,
                                 accessible: node.getElementsByTagName('barrier_free')[0]?.textContent === "Yes",
                                 hours: node.getElementsByTagName('openHr_c')[0]?.textContent || "24小時",
                                 type: finalType, babyCare: baby,
-                                remarks: (node.getElementsByTagName('remarks_c')[0]?.textContent || "").trim(),
+                                remarks: finalRemark,
                                 floor: extractFloor(addr, nm), distance: null,
                                 isRecommended: checkIsRecommended(nm, finalType, baby), isCurated: false
                             });
                         }
                     }
-                }
-            } catch (e) { console.warn("toilets.xml 跳過", e); }
+                } catch (e) { console.warn("toilets.xml 解析錯誤", e); }
+            }
 
-            // 引擎 4：facility-sc.json
-            try {
-                const res = await fetch('facility-sc.json');
-                if (res.ok) {
-                    const raw = await res.json();
-                    if (Array.isArray(raw)) {
-                        raw.forEach((item, idx) => {
-                            if (!item) return;
-                            const lat = parseCoordinate(item.Latitude), lng = parseCoordinate(item.Longitude);
-                            const baby = Boolean(item.Facilities_cn && (String(item.Facilities_cn).includes("育嬰") || String(item.Facilities_cn).includes("嬰兒")));
-                            if (lat && lng && !isNaN(lat) && !isNaN(lng) && !isDuplicateLocation(lat, lng, 30)) {
-                                const addr = (item.Address_cn || "暫無地址").trim();
-                                const nm = (item.Name_cn || "未命名體育館").trim();
-                                toiletData.push({
-                                    id: 'gym_' + idx, name: nm, address: addr, district: (item.District_cn || "其他").trim(),
-                                    lat, lng, accessible: true,
-                                    hours: item.Opening_hours_cn ? item.Opening_hours_cn.replace(/<\/?[^>]+(>|$)/g, "") : "07:00 - 23:00",
-                                    type: "體育館", babyCare: baby,
-                                    remarks: item.Facilities_cn ? "附設: " + item.Facilities_cn.replace(/<\/?[^>]+(>|$)/g, "").substring(0, 60) + "..." : "",
-                                    floor: extractFloor(addr, nm), distance: null,
-                                    isRecommended: checkIsRecommended(nm, "體育館", baby), isCurated: false
-                                });
-                            }
+            // 引擎 4：facility-sc.json（康文署體育館）
+            if (Array.isArray(gymRaw)) {
+                gymRaw.forEach((item, idx) => {
+                    if (!item) return;
+                    const lat = parseCoordinate(item.Latitude), lng = parseCoordinate(item.Longitude);
+                    const baby = Boolean(item.Facilities_cn && (String(item.Facilities_cn).includes("育嬰") || String(item.Facilities_cn).includes("嬰兒")));
+                    if (lat && lng && !isNaN(lat) && !isNaN(lng) && !isDuplicateLocation(lat, lng, 30)) {
+                        const addr = (item.Address_cn || "暫無地址").trim();
+                        const nm = (item.Name_cn || "未命名體育館").trim();
+                        toiletData.push({
+                            id: 'gym_' + idx, name: nm, address: addr, district: (item.District_cn || "其他").trim(),
+                            lat, lng, accessible: true,
+                            hours: item.Opening_hours_cn ? item.Opening_hours_cn.replace(/<\/?[^>]+(>|$)/g, "") : "07:00 - 23:00",
+                            type: "體育館", babyCare: baby,
+                            remarks: item.Facilities_cn ? "附設: " + item.Facilities_cn.replace(/<\/?[^>]+(>|$)/g, "").substring(0, 60) + "..." : "",
+                            floor: extractFloor(addr, nm), distance: null,
+                            isRecommended: checkIsRecommended(nm, "體育館", baby), isCurated: false
                         });
                     }
-                }
-            } catch (e) { console.warn("facility-sc.json 跳過", e); }
+                });
+            }
 
-            // 引擎 5：toilets.json
-            try {
-                const res = await fetch('toilets.json');
-                if (res.ok) {
-                    const raw = await res.json();
-                    if (Array.isArray(raw)) {
-                        raw.forEach((item, idx) => {
-                            if (!item || item.Type === "公廁" || item.Type === "體育館") return;
-                            const lat = parseFloat(item.Latitude), lng = parseFloat(item.Longitude);
-                            if (!isNaN(lat) && !isNaN(lng) && !isDuplicateLocation(lat, lng, 35)) {
-                                const addr = (item.Address_tc || "暫無地址").trim();
-                                const nm = (item.Name_tc || "未命名設施").trim();
-                                const baby = item.Baby_care === "設有";
-                                const isMall = (item.Type && item.Type.includes("商場")) || nm.includes("商場") || nm.includes("廣場");
-                                const finalType = isMall ? "商場" : "社區設施";
-                                toiletData.push({
-                                    id: 'json_' + idx, name: nm, address: addr, district: (item.District_tc || "其他").trim(),
-                                    lat, lng, accessible: item.Barrier_free_access === "Yes" || item.Barrier_free_access === "設有",
-                                    hours: item.Opening_hours_tc || "10:00 - 22:00", type: finalType, babyCare: baby,
-                                    remarks: item.Type ? "設施類型: " + item.Type : "", floor: extractFloor(addr, nm),
-                                    distance: null, isRecommended: checkIsRecommended(nm, finalType, baby), isCurated: false
-                                });
-                            }
+            // 引擎 5：toilets.json（社區會堂等）
+            if (Array.isArray(jsonRaw)) {
+                jsonRaw.forEach((item, idx) => {
+                    if (!item || item.Type === "公廁" || item.Type === "體育館") return;
+                    const lat = parseFloat(item.Latitude), lng = parseFloat(item.Longitude);
+                    if (!isNaN(lat) && !isNaN(lng) && !isDuplicateLocation(lat, lng, 35)) {
+                        const addr = (item.Address_tc || "暫無地址").trim();
+                        const nm = (item.Name_tc || "未命名設施").trim();
+                        const baby = item.Baby_care === "設有";
+                        const isMall = (item.Type && item.Type.includes("商場")) || nm.includes("商場") || nm.includes("廣場");
+                        const finalType = isMall ? "商場" : "社區設施";
+                        toiletData.push({
+                            id: 'json_' + idx, name: nm, address: addr, district: (item.District_tc || "其他").trim(),
+                            lat, lng, accessible: item.Barrier_free_access === "Yes" || item.Barrier_free_access === "設有",
+                            hours: item.Opening_hours_tc || "10:00 - 22:00", type: finalType, babyCare: baby,
+                            remarks: item.Type ? "設施類型: " + item.Type : "", floor: extractFloor(addr, nm),
+                            distance: null, isRecommended: checkIsRecommended(nm, finalType, baby), isCurated: false
                         });
                     }
-                }
-            } catch (e) { console.warn("toilets.json 跳過", e); }
+                });
+            }
 
-            // 引擎 6：export.geojson
-            try {
-                const res = await fetch('export.geojson');
-                if (res.ok) {
-                    const data = await res.json();
-                    if (data && data.features) {
-                        data.features.forEach((feature, idx) => {
-                            const props = feature.properties || {};
-                            if (props.abandoned === "yes" || props['demolished:building'] || props.access === "no" || props.access === "private" || props.access === "permit" || props.border_zone === "yes") return;
-                            const center = getGeoJsonCenter(feature.geometry);
-                            if (!center || isDuplicateLocation(center.lat, center.lng, 35)) return;
+            // 引擎 6：export.geojson（已反查補全之 OpenStreetMap 公園／社區洗手間）
+            if (geoData && Array.isArray(geoData.features)) {
+                geoData.features.forEach((feature, idx) => {
+                    const props = feature.properties || {};
+                    if (props.abandoned === "yes" || props['demolished:building'] || props.access === "no" || props.access === "private" || props.access === "permit" || props.border_zone === "yes") return;
+                    const center = getGeoJsonCenter(feature.geometry);
+                    if (!center || isDuplicateLocation(center.lat, center.lng, 35)) return;
 
-                            let rawName = props['name:zh'] || props['name:zh-HK'] || props['name:yue'] || props['name:zh_CN'] || props.name || '';
-                            if (!rawName && props['addr:housename']) rawName = props['addr:housename'] + "洗手間";
+                    let rawName = props['name:zh'] || props['name:zh-HK'] || props['name:yue'] || props['name:zh_CN'] || props.name || '';
+                    if (!rawName && props['addr:housename']) rawName = props['addr:housename'] + "洗手間";
 
-                            const op = String(props.operator || props['operator:short'] || props.owner || '');
-                            const isFEHD = op.includes("FEHD") || op.includes("食環署") || op.includes("食物環境衞生署") || rawName.includes("公廁") || rawName.includes("旱廁") || rawName.includes("尿廁");
-                            const isMallLike = /商場|廣場|Mall|Plaza|Centre|Center/i.test(rawName) || props.indoor === "yes" || props.indoor === "room";
+                    const op = String(props.operator || props['operator:short'] || props.owner || '');
+                    const isFEHD = op.includes("FEHD") || op.includes("食環署") || op.includes("食物環境衞生署") || rawName.includes("公廁") || rawName.includes("旱廁") || rawName.includes("尿廁");
+                    const isMallLike = /商場|廣場|Mall|Plaza|Centre|Center/i.test(rawName) || props.indoor === "yes" || props.indoor === "room";
 
-                            let finalType = isFEHD ? "公廁" : (isMallLike ? "商場" : "社區設施");
-                            const finalName = rawName ? rawName.trim() : (finalType === "公廁" ? "公廁" : "社區/公園洗手間");
+                    let finalType = isFEHD ? "公廁" : (isMallLike ? "商場" : "社區設施");
+                    const finalName = rawName ? rawName.trim() : (finalType === "公廁" ? "公廁" : "社區/公園洗手間");
 
-                            let finalAddr = props['addr:full'] || "";
-                            if (!finalAddr) {
-                                const street = props['addr:street:zh'] || props['addr:street'] || props['addr:place'] || "";
-                                const houseNum = props['addr:housenumber'] || "";
-                                finalAddr = street ? (street + (houseNum ? " " + houseNum : "")) : "";
-                            }
-                            const inferredDistrict = inferDistrict(finalName + " " + finalAddr + " " + (props['addr:city'] || ""), center.lat, center.lng);
-                            if (!finalAddr) finalAddr = (inferredDistrict && inferredDistrict !== '其他') ? `${inferredDistrict}（請參考地圖位置）` : "請參考地圖位置";
-
-                            let floorInfo = props.level ? (props.level + " 樓") : extractFloor(finalAddr, finalName);
-                            let extraRemark = "";
-                            if (props.fee === "yes") extraRemark += " [⚠️此設施需收費]";
-                            if (props.indoor === "yes" || props.indoor === "room") extraRemark += " [室內設施]";
-
-                            const acc = props.wheelchair === "yes" || props['toilets:wheelchair'] === "yes";
-                            const baby = props.baby_feeding === "yes" || props.diaper === "yes" || props.changing_table === "yes";
-
-                            toiletData.push({
-                                id: 'osm_' + (props['@id'] || idx), name: finalName, address: finalAddr,
-                                district: inferredDistrict, lat: center.lat, lng: center.lng,
-                                accessible: acc, hours: props.opening_hours === "24/7" ? "24小時" : (props.opening_hours || "開放時間以現場為準"),
-                                type: finalType, babyCare: baby, remarks: extraRemark.trim(),
-                                floor: floorInfo, distance: null,
-                                isRecommended: checkIsRecommended(finalName, finalType, baby), isCurated: false
-                            });
-                        });
+                    let finalAddr = props['addr:full'] || "";
+                    if (!finalAddr) {
+                        const street = props['addr:street:zh'] || props['addr:street'] || props['addr:place'] || "";
+                        const houseNum = props['addr:housenumber'] || "";
+                        finalAddr = street ? (street + (houseNum ? " " + houseNum : "")) : "";
                     }
-                }
-            } catch (e) { console.warn("export.geojson 跳過", e); }
+                    const inferredDistrict = inferDistrict(finalName + " " + finalAddr + " " + (props['addr:city'] || ""), center.lat, center.lng);
+                    if (!finalAddr) finalAddr = (inferredDistrict && inferredDistrict !== '其他') ? `${inferredDistrict}（請參考地圖位置）` : "請參考地圖位置";
+
+                    let floorInfo = props.level ? (props.level + " 樓") : extractFloor(finalAddr, finalName);
+                    let extraRemark = "";
+                    if (props.fee === "yes") extraRemark += " [⚠️此設施需收費]";
+                    if (props.indoor === "yes" || props.indoor === "room") extraRemark += " [室內設施]";
+
+                    const acc = props.wheelchair === "yes" || props['toilets:wheelchair'] === "yes";
+                    const baby = props.baby_feeding === "yes" || props.diaper === "yes" || props.changing_table === "yes";
+
+                    toiletData.push({
+                        id: 'osm_' + (props['@id'] || idx), name: finalName, address: finalAddr,
+                        district: inferredDistrict, lat: center.lat, lng: center.lng,
+                        accessible: acc, hours: props.opening_hours === "24/7" ? "24小時" : (props.opening_hours || "開放時間以現場為準"),
+                        type: finalType, babyCare: baby, remarks: extraRemark.trim(),
+                        floor: floorInfo, distance: null,
+                        isRecommended: checkIsRecommended(finalName, finalType, baby), isCurated: false
+                    });
+                });
+            }
 
             filterData();
         }
@@ -1324,7 +1334,7 @@
                 favorites.add(id);
                 showToast("❤️ 已加入我的收藏");
             }
-            localStorage.setItem('hk_toilet_favs', JSON.stringify([...favorites]));
+            safeStorageSet('hk_toilet_favs', JSON.stringify([...favorites]));
             filterData();
         }
 
@@ -1340,7 +1350,6 @@
         }
 
         function openDetailSheet(item) {
-            activeItem = item;
             const cfg = styleConfig[item.type] || { icon: '📍' };
             const isFav = favorites.has(item.id);
 
@@ -1643,7 +1652,7 @@
         // 事件綁定
         document.getElementById('themeToggleBtn').addEventListener('click', () => {
             isDarkMode = !isDarkMode;
-            localStorage.setItem('hk_toilet_theme', isDarkMode ? 'dark' : 'light');
+            safeStorageSet('hk_toilet_theme', isDarkMode ? 'dark' : 'light');
             applyTheme();
         });
 
@@ -1728,7 +1737,12 @@
             });
         });
 
-        document.getElementById('searchKeyword').addEventListener('input', () => { handleSearchSuggestions(); filterData(); });
+        let searchDebounceTimer = null;
+        document.getElementById('searchKeyword').addEventListener('input', () => {
+            handleSearchSuggestions();
+            clearTimeout(searchDebounceTimer);
+            searchDebounceTimer = setTimeout(filterData, 200);
+        });
         document.getElementById('clearSearchBtn').addEventListener('click', () => {
             document.getElementById('searchKeyword').value = '';
             document.getElementById('clearSearchBtn').style.display = 'none';
