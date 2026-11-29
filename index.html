@@ -1,1787 +1,1164 @@
-<!DOCTYPE html>
-<html lang="zh-HK">
-<head>
-    <meta charset="UTF-8"/>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"/>
-    <title>全港廁所攻略地圖｜商場、公廁、社區會堂及康體設施</title>
-
-    <!-- Leaflet & Plugins -->
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
-    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
-    <link rel="stylesheet" href="https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.css" />
-
-    <style>
-        :root {
-            --bg-surface: rgba(255, 255, 255, 0.88);
-            --bg-card: #ffffff;
-            --bg-subtle: #f2f4f7;
-            --bg-hover: rgba(0, 113, 227, 0.06);
-            --text-primary: #111827;
-            --text-secondary: #4b5563;
-            --text-muted: #6b7280;
-            --border-color: rgba(15, 23, 42, 0.09);
-            --accent: #0071e3;
-            --accent-soft: rgba(0, 113, 227, 0.12);
-            --mall: #e11d48;
-            --mall-soft: rgba(225, 29, 72, 0.1);
-            --recommend: #f59e0b;
-            --recommend-soft: rgba(245, 158, 11, 0.14);
-            --success: #10b981;
-            --shadow-lg: 0 12px 32px rgba(15, 23, 42, 0.14);
-            --shadow-md: 0 4px 14px rgba(15, 23, 42, 0.1);
-            --radius-xl: 20px;
-            --radius-lg: 14px;
-            --radius-pill: 999px;
-        }
-
-        [data-theme="dark"] {
-            --bg-surface: rgba(24, 24, 27, 0.88);
-            --bg-card: #1f1f23;
-            --bg-subtle: #2c2c32;
-            --bg-hover: rgba(59, 130, 246, 0.14);
-            --text-primary: #f9fafb;
-            --text-secondary: #d1d5db;
-            --text-muted: #9ca3af;
-            --border-color: rgba(255, 255, 255, 0.1);
-            --accent: #3b82f6;
-            --accent-soft: rgba(59, 130, 246, 0.2);
-            --mall: #fb7185;
-            --mall-soft: rgba(251, 113, 133, 0.18);
-            --recommend: #fbbf24;
-            --recommend-soft: rgba(251, 191, 36, 0.18);
-            --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.45);
-            --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.35);
-        }
-
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang HK", "Noto Sans TC", "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
-        html, body { width: 100%; height: 100%; height: 100dvh; overflow: hidden; background: var(--bg-subtle); color: var(--text-primary); }
-
-        /* 全屏地圖底層 */
-        #map { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; }
-        [data-theme="dark"] .leaflet-tile-pane {
-            filter: invert(100%) hue-rotate(180deg) brightness(95%) contrast(90%);
-        }
-
-        /* 隱藏預設 Routing 文字框，改由自訂橫幅顯示 */
-        .leaflet-routing-container { display: none !important; }
-
-        /* 頂部懸浮搜尋與快速篩選區 */
-        .floating-top {
-            position: fixed;
-            top: calc(14px + env(safe-area-inset-top));
-            left: 16px;
-            right: 16px;
-            z-index: 1000;
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-            pointer-events: none;
-        }
-
-        .top-bar-row {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            max-width: 440px;
-            width: 100%;
-            pointer-events: auto;
-        }
-
-        .search-shell {
-            position: relative;
-            flex: 1;
-            display: flex;
-            align-items: center;
-            background: var(--bg-surface);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            border: 1px solid var(--border-color);
-            border-radius: var(--radius-pill);
-            box-shadow: var(--shadow-lg);
-            padding: 4px 6px 4px 14px;
-            transition: box-shadow 0.2s, border-color 0.2s;
-        }
-        .search-shell:focus-within {
-            border-color: var(--accent);
-            box-shadow: 0 0 0 4px var(--accent-soft), var(--shadow-lg);
-        }
-
-        .brand-dot {
-            font-size: 1.15rem;
-            margin-right: 8px;
-            user-select: none;
-        }
-
-        .search-input {
-            flex: 1;
-            border: none;
-            background: transparent;
-            color: var(--text-primary);
-            font-size: 16px;
-            padding: 8px 4px;
-            outline: none;
-            min-width: 0;
-        }
-        .search-input::placeholder { color: var(--text-muted); }
-
-        .icon-btn {
-            width: 36px;
-            height: 36px;
-            border-radius: 50%;
-            border: none;
-            background: transparent;
-            color: var(--text-secondary);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            transition: background 0.2s, transform 0.15s, color 0.2s;
-            flex-shrink: 0;
-            font-size: 1rem;
-        }
-        .icon-btn:hover { background: var(--bg-subtle); color: var(--text-primary); }
-        .icon-btn:active { transform: scale(0.92); }
-        .clear-btn { display: none; font-size: 0.85rem; }
-
-        .theme-fab {
-            width: 44px;
-            height: 44px;
-            border-radius: 50%;
-            border: 1px solid var(--border-color);
-            background: var(--bg-surface);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            box-shadow: var(--shadow-md);
-            color: var(--text-primary);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            font-size: 1.1rem;
-            transition: transform 0.18s;
-            flex-shrink: 0;
-        }
-        .theme-fab:active { transform: scale(0.92); }
-
-        /* 搜尋建議下拉 */
-        .suggestion-box {
-            position: absolute;
-            top: calc(100% + 8px);
-            left: 0;
-            right: 0;
-            background: var(--bg-card);
-            border: 1px solid var(--border-color);
-            border-radius: var(--radius-lg);
-            box-shadow: var(--shadow-lg);
-            max-height: 260px;
-            overflow-y: auto;
-            display: none;
-            z-index: 2000;
-        }
-        .suggestion-item {
-            padding: 11px 15px;
-            cursor: pointer;
-            border-bottom: 1px solid var(--border-color);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 8px;
-            font-size: 0.88rem;
-            transition: background 0.15s;
-        }
-        .suggestion-item:last-child { border-bottom: none; }
-        .suggestion-item:hover { background: var(--bg-hover); }
-        .suggestion-dist { font-size: 0.74rem; color: var(--text-muted); background: var(--bg-subtle); padding: 2px 7px; border-radius: 6px; white-space: nowrap; }
-
-        /* 橫向滑動分類膠囊 */
-        .chips-scroller {
-            display: flex;
-            gap: 6px;
-            overflow-x: auto;
-            scrollbar-width: none;
-            padding: 2px 0 4px 0;
-            pointer-events: auto;
-            max-width: 100%;
-        }
-        .chips-scroller::-webkit-scrollbar { display: none; }
-
-        .chip {
-            display: inline-flex;
-            align-items: center;
-            gap: 5px;
-            padding: 7px 13px;
-            border-radius: var(--radius-pill);
-            border: 1px solid var(--border-color);
-            background: var(--bg-surface);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            color: var(--text-primary);
-            font-size: 0.82rem;
-            font-weight: 500;
-            cursor: pointer;
-            white-space: nowrap;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
-            transition: all 0.18s ease;
-        }
-        .chip:hover { transform: translateY(-1px); }
-        .chip.active { background: var(--accent); color: #fff; border-color: transparent; box-shadow: 0 4px 12px rgba(0, 113, 227, 0.35); }
-        .chip.mall-chip.active { background: var(--mall); box-shadow: 0 4px 12px rgba(225, 29, 72, 0.35); }
-        .chip.rec-chip.active { background: var(--recommend); color: #111827; box-shadow: 0 4px 12px rgba(245, 158, 11, 0.35); }
-        .chip.fav-chip.active { background: #ec4899; color: #fff; box-shadow: 0 4px 12px rgba(236, 72, 153, 0.35); }
-        .chip-count { font-size: 0.72rem; opacity: 0.8; font-weight: 600; }
-
-        /* 左側懸浮側邊欄（Desktop） / 底部可拖拉抽屜（Mobile） */
-        .panel {
-            position: fixed;
-            top: 112px;
-            left: 16px;
-            bottom: 16px;
-            width: 390px;
-            background: var(--bg-surface);
-            backdrop-filter: blur(22px);
-            -webkit-backdrop-filter: blur(22px);
-            border: 1px solid var(--border-color);
-            border-radius: var(--radius-xl);
-            box-shadow: var(--shadow-lg);
-            z-index: 900;
-            display: flex;
-            flex-direction: column;
-            overflow: hidden;
-            transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), height 0.32s cubic-bezier(0.22, 1, 0.36, 1);
-        }
-        .panel.desktop-hidden {
-            transform: translateX(calc(-100% - 24px));
-        }
-
-        .panel-toggle-desktop {
-            position: fixed;
-            top: 124px;
-            left: 416px;
-            z-index: 905;
-            width: 32px;
-            height: 48px;
-            border-radius: 0 12px 12px 0;
-            border: 1px solid var(--border-color);
-            border-left: none;
-            background: var(--bg-surface);
-            backdrop-filter: blur(16px);
-            color: var(--text-primary);
-            box-shadow: var(--shadow-md);
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 0.85rem;
-            transition: left 0.32s cubic-bezier(0.22, 1, 0.36, 1);
-        }
-        .panel-toggle-desktop.collapsed {
-            left: 0;
-        }
-
-        .drag-handle-area {
-            display: none;
-            padding: 12px 16px 8px;
-            cursor: pointer;
-            text-align: center;
-            touch-action: none;
-            user-select: none;
-        }
-        .drag-pill {
-            width: 42px;
-            height: 4px;
-            border-radius: 4px;
-            background: var(--text-muted);
-            opacity: 0.35;
-            margin: 0 auto;
-        }
-
-        .panel-controls {
-            padding: 12px 14px 10px;
-            border-bottom: 1px solid var(--border-color);
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-        }
-
-        .control-row {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            flex-wrap: wrap;
-        }
-
-        .district-select {
-            flex: 1;
-            min-width: 130px;
-            padding: 7px 12px;
-            border-radius: 10px;
-            border: 1px solid var(--border-color);
-            background: var(--bg-card);
-            color: var(--text-primary);
-            font-size: 0.83rem;
-            font-weight: 500;
-            outline: none;
-            cursor: pointer;
-        }
-
-        .toggle-pill {
-            display: inline-flex;
-            align-items: center;
-            gap: 4px;
-            padding: 6px 10px;
-            border-radius: 10px;
-            border: 1px solid var(--border-color);
-            background: var(--bg-card);
-            color: var(--text-secondary);
-            font-size: 0.78rem;
-            font-weight: 500;
-            cursor: pointer;
-            user-select: none;
-            transition: all 0.15s;
-        }
-        .toggle-pill input { display: none; }
-        .toggle-pill.checked {
-            background: var(--accent-soft);
-            color: var(--accent);
-            border-color: var(--accent);
-            font-weight: 600;
-        }
-
-        .panel-status {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            font-size: 0.78rem;
-            color: var(--text-muted);
-            padding: 0 2px;
-        }
-        .panel-status strong { color: var(--text-primary); }
-
-        /* 設施卡片列表 */
-        .list-container {
-            flex: 1;
-            overflow-y: auto;
-            -webkit-overflow-scrolling: touch;
-            padding: 8px 10px 16px;
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
-        }
-
-        .facility-card {
-            background: var(--bg-card);
-            border: 1px solid var(--border-color);
-            border-radius: var(--radius-lg);
-            padding: 12px 13px;
-            cursor: pointer;
-            transition: transform 0.16s, border-color 0.16s, box-shadow 0.16s;
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-            position: relative;
-        }
-        .facility-card:hover {
-            transform: translateY(-1px);
-            border-color: var(--accent);
-            box-shadow: 0 4px 12px rgba(0, 113, 227, 0.1);
-        }
-        .facility-card.selected {
-            border: 1.5px solid var(--accent);
-            background: var(--bg-hover);
-        }
-
-        .card-top {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-            gap: 8px;
-        }
-        .card-title {
-            font-size: 0.94rem;
-            font-weight: 600;
-            color: var(--text-primary);
-            line-height: 1.35;
-            display: flex;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 5px;
-        }
-        .card-right {
-            display: flex;
-            align-items: center;
-            gap: 6px;
-            flex-shrink: 0;
-        }
-        .dist-pill {
-            font-size: 0.75rem;
-            font-weight: 700;
-            color: var(--accent);
-            background: var(--accent-soft);
-            padding: 2px 8px;
-            border-radius: var(--radius-pill);
-            white-space: nowrap;
-        }
-        .fav-btn {
-            border: none;
-            background: transparent;
-            cursor: pointer;
-            font-size: 1rem;
-            line-height: 1;
-            padding: 2px;
-            transition: transform 0.15s;
-        }
-        .fav-btn:active { transform: scale(1.25); }
-
-        .card-addr {
-            font-size: 0.79rem;
-            color: var(--text-muted);
-            line-height: 1.38;
-        }
-        .card-floor {
-            font-size: 0.77rem;
-            font-weight: 600;
-            color: #b45309;
-            background: rgba(245, 158, 11, 0.14);
-            padding: 4px 8px;
-            border-radius: 8px;
-            display: inline-block;
-            align-self: flex-start;
-        }
-        [data-theme="dark"] .card-floor { color: #fbbf24; }
-
-        .card-tags {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 5px;
-            margin-top: 2px;
-        }
-        .tag {
-            font-size: 0.7rem;
-            padding: 2px 7px;
-            border-radius: 6px;
-            font-weight: 500;
-            background: var(--bg-subtle);
-            color: var(--text-secondary);
-        }
-        .tag-mall { background: var(--mall-soft); color: var(--mall); font-weight: 600; }
-        .tag-rec { background: var(--recommend-soft); color: #b45309; font-weight: 600; }
-        [data-theme="dark"] .tag-rec { color: #fbbf24; }
-        .tag-acc { background: rgba(59, 130, 246, 0.13); color: var(--accent); }
-        .tag-baby { background: rgba(236, 72, 153, 0.13); color: #db2777; }
-
-        /* 詳情彈出卡（取代擠迫的 Leaflet Popup，體驗更像原生 App） */
-        .detail-sheet {
-            position: fixed;
-            bottom: calc(20px + env(safe-area-inset-bottom));
-            left: 50%;
-            transform: translate(-50%, 140%);
-            width: min(440px, calc(100vw - 24px));
-            background: var(--bg-card);
-            border: 1px solid var(--border-color);
-            border-radius: var(--radius-xl);
-            box-shadow: var(--shadow-lg);
-            z-index: 1200;
-            padding: 16px 18px;
-            transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
-        }
-        .detail-sheet.open {
-            transform: translate(-50%, 0);
-        }
-        .detail-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-            gap: 10px;
-            margin-bottom: 10px;
-        }
-        .detail-title {
-            font-size: 1.06rem;
-            font-weight: 700;
-            line-height: 1.35;
-            display: flex;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 6px;
-        }
-        .detail-close {
-            width: 30px;
-            height: 30px;
-            border-radius: 50%;
-            border: none;
-            background: var(--bg-subtle);
-            color: var(--text-secondary);
-            cursor: pointer;
-            font-size: 0.9rem;
-            flex-shrink: 0;
-        }
-        .detail-info {
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-            font-size: 0.85rem;
-            color: var(--text-secondary);
-            margin-bottom: 12px;
-        }
-        .detail-tip {
-            background: var(--bg-subtle);
-            border-left: 3px solid var(--recommend);
-            padding: 7px 10px;
-            border-radius: 8px;
-            font-size: 0.82rem;
-            color: var(--text-primary);
-            line-height: 1.45;
-        }
-        .detail-actions {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 8px;
-            margin-top: 12px;
-        }
-        .btn-primary {
-            padding: 10px 12px;
-            border-radius: 12px;
-            border: none;
-            background: var(--accent);
-            color: #fff;
-            font-size: 0.85rem;
-            font-weight: 600;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-            text-decoration: none;
-            transition: opacity 0.15s;
-        }
-        .btn-primary:hover { opacity: 0.92; }
-        .btn-secondary {
-            padding: 10px 12px;
-            border-radius: 12px;
-            border: 1px solid var(--border-color);
-            background: var(--bg-subtle);
-            color: var(--text-primary);
-            font-size: 0.85rem;
-            font-weight: 600;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-            text-decoration: none;
-        }
-
-        /* 導航狀態橫幅 */
-        .route-banner {
-            position: fixed;
-            top: 16px;
-            right: 16px;
-            z-index: 1100;
-            background: var(--accent);
-            color: #fff;
-            padding: 10px 14px;
-            border-radius: var(--radius-lg);
-            box-shadow: var(--shadow-lg);
-            display: none;
-            align-items: center;
-            gap: 12px;
-            font-size: 0.86rem;
-            font-weight: 600;
-        }
-        .route-banner button {
-            background: rgba(255,255,255,0.22);
-            border: none;
-            color: #fff;
-            padding: 4px 10px;
-            border-radius: 8px;
-            cursor: pointer;
-            font-size: 0.78rem;
-            font-weight: 600;
-        }
-
-        /* 右下角懸浮操作按鈕群（SOS 急搵廁所 + 定位） */
-        .fab-group {
-            position: fixed;
-            right: 16px;
-            bottom: calc(24px + env(safe-area-inset-bottom));
-            z-index: 950;
-            display: flex;
-            flex-direction: column;
-            align-items: flex-end;
-            gap: 10px;
-            transition: opacity 0.22s ease, transform 0.22s ease;
-        }
-        .fab-sos {
-            padding: 12px 18px;
-            border-radius: var(--radius-pill);
-            border: none;
-            background: linear-gradient(135deg, #ef4444, #e11d48);
-            color: #fff;
-            font-size: 0.9rem;
-            font-weight: 700;
-            cursor: pointer;
-            box-shadow: 0 8px 20px rgba(225, 29, 72, 0.4);
-            display: flex;
-            align-items: center;
-            gap: 7px;
-            transition: transform 0.16s;
-        }
-        .fab-sos:active { transform: scale(0.94); }
-
-        .fab-locate {
-            width: 48px;
-            height: 48px;
-            border-radius: 50%;
-            border: 1px solid var(--border-color);
-            background: var(--bg-surface);
-            backdrop-filter: blur(16px);
-            color: var(--accent);
-            box-shadow: var(--shadow-lg);
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: transform 0.16s;
-        }
-        .fab-locate:active { transform: scale(0.92); }
-        .fab-locate svg { width: 20px; height: 20px; fill: currentColor; }
-
-        /* 自訂 Marker & 脈衝效果 */
-        .map-pin {
-            width: 32px !important;
-            height: 32px !important;
-            border-radius: 50%;
-            border: 2.5px solid #ffffff;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.28);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 14px;
-            transition: transform 0.15s;
-        }
-        .map-pin.rec {
-            border-color: #fde047;
-            box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.35), 0 4px 12px rgba(0,0,0,0.3);
-        }
-
-        .user-pulse {
-            width: 18px;
-            height: 18px;
-            border-radius: 50%;
-            background: #0071e3;
-            border: 3px solid #fff;
-            box-shadow: 0 0 0 6px rgba(0, 113, 227, 0.28);
-        }
-
-        /* Cluster 樣式現代化 */
-        .marker-cluster-small, .marker-cluster-medium, .marker-cluster-large {
-            background-color: rgba(0, 113, 227, 0.22) !important;
-        }
-        .marker-cluster-small div, .marker-cluster-medium div, .marker-cluster-large div {
-            background-color: #0071e3 !important;
-            color: #fff !important;
-            font-weight: 700 !important;
-            font-size: 12px !important;
-        }
-
-        /* Toast 提示 */
-        .toast {
-            position: fixed;
-            top: 74px;
-            left: 50%;
-            transform: translate(-50%, -20px);
-            background: rgba(17, 24, 39, 0.92);
-            color: #fff;
-            padding: 9px 16px;
-            border-radius: var(--radius-pill);
-            font-size: 0.84rem;
-            font-weight: 500;
-            z-index: 2500;
-            opacity: 0;
-            pointer-events: none;
-            transition: opacity 0.25s, transform 0.25s;
-        }
-        .toast.show { opacity: 1; transform: translate(-50%, 0); }
-
-        /* 載入骨架 / 狀態 */
-        .empty-state {
-            text-align: center;
-            padding: 36px 20px;
-            color: var(--text-muted);
-            font-size: 0.88rem;
-            line-height: 1.6;
-        }
-
-        /* 📱 平板響應式佈局 (769px - 1024px) */
-        @media (min-width: 769px) and (max-width: 1024px) {
-            .top-bar-row { max-width: 374px; }
-            .panel { width: 320px; }
-            .panel-toggle-desktop { left: 346px; }
-            .panel-toggle-desktop.collapsed { left: 0; }
-        }
-
-        /* 📱 手機響應式佈局 (<= 768px) */
-        @media (max-width: 768px) {
-            .floating-top { top: calc(10px + env(safe-area-inset-top)); left: 10px; right: 10px; gap: 6px; }
-            .top-bar-row { max-width: 100%; }
-            .panel-toggle-desktop { display: none; }
-            .drag-handle-area { display: block; }
-            .district-select { font-size: 16px; }
-
-            .panel {
-                top: auto;
-                left: 0;
-                right: 0;
-                bottom: 0;
-                width: 100%;
-                height: 46dvh;
-                padding-bottom: env(safe-area-inset-bottom);
-                border-radius: 22px 22px 0 0;
-                border-left: none;
-                border-right: none;
-                border-bottom: none;
-            }
-            .panel.mobile-peek { height: calc(78px + env(safe-area-inset-bottom)); }
-            .panel.mobile-full { height: 80dvh; }
-            .list-container { padding-bottom: calc(20px + env(safe-area-inset-bottom)); }
-
-            .fab-group { bottom: calc(92px + env(safe-area-inset-bottom)); right: 12px; }
-            body.mobile-ui-covered .fab-group {
-                opacity: 0;
-                pointer-events: none;
-                transform: translateY(18px);
-            }
-
-            .detail-sheet { bottom: calc(12px + env(safe-area-inset-bottom)); }
-            .route-banner { top: auto; bottom: calc(92px + env(safe-area-inset-bottom)); left: 12px; right: auto; max-width: calc(100vw - 150px); }
-        }
-    </style>
-</head>
-<body>
-
-    <!-- 全屏地圖 -->
-    <div id="map"></div>
-
-    <!-- 頂部懸浮搜尋列 + 橫向篩選膠囊 -->
-    <div class="floating-top">
-        <div class="top-bar-row">
-            <div class="search-shell">
-                <span class="brand-dot" title="全港廁所攻略">🧻</span>
-                <input type="text" id="searchKeyword" class="search-input" placeholder="搜尋地區、商場或洗手間" autocomplete="off">
-                <button class="icon-btn clear-btn" id="clearSearchBtn" title="清除搜尋">✕</button>
-                <div id="suggestionBox" class="suggestion-box"></div>
-            </div>
-            <button class="theme-fab" id="themeToggleBtn" title="切換日間 / 深色模式">🌙</button>
-        </div>
-
-        <div class="chips-scroller" id="typeFilterGroup">
-            <button class="chip active" data-type="ALL">🌍 全部 <span class="chip-count" id="cnt-ALL"></span></button>
-            <button class="chip mall-chip" data-type="商場">🏬 商場 <span class="chip-count" id="cnt-商場"></span></button>
-            <button class="chip rec-chip" data-type="RECOMMEND">🌟 精選推薦 <span class="chip-count" id="cnt-RECOMMEND"></span></button>
-            <button class="chip" data-type="公廁">🚽 公廁 <span class="chip-count" id="cnt-公廁"></span></button>
-            <button class="chip" data-type="體育館">🏟️ 體育館 <span class="chip-count" id="cnt-體育館"></span></button>
-            <button class="chip" data-type="社區設施">🏛️ 社區設施 <span class="chip-count" id="cnt-社區設施"></span></button>
-            <button class="chip" data-type="流動便溺設施">🚚 流動 <span class="chip-count" id="cnt-流動便溺設施"></span></button>
-            <button class="chip fav-chip" data-type="FAVORITES">❤️ 收藏 <span class="chip-count" id="cnt-FAVORITES"></span></button>
-        </div>
-    </div>
-
-    <!-- 步行導航狀態橫幅 -->
-    <div class="route-banner" id="routeBanner">
-        <span id="routeSummary">🚶 正在計算步行路線...</span>
-        <button id="clearRouteBtn">結束</button>
-    </div>
-
-    <!-- Desktop 側邊欄收合鈕 -->
-    <button class="panel-toggle-desktop" id="desktopToggleBtn" title="展開 / 收起列表">◀</button>
-
-    <!-- 側邊欄 / 手機底部抽屜 -->
-    <aside class="panel mobile-peek" id="sidePanel">
-        <div class="drag-handle-area" id="mobileSheetToggle">
-            <div class="drag-pill"></div>
-        </div>
-
-        <div class="panel-controls">
-            <div class="control-row">
-                <select id="districtFilter" class="district-select">
-                    <option value="ALL">📍 全港 18 區</option>
-                    <option value="中西區">中西區</option>
-                    <option value="灣仔區">灣仔區</option>
-                    <option value="東區">東區</option>
-                    <option value="南區">南區</option>
-                    <option value="油尖旺區">油尖旺區</option>
-                    <option value="深水埗區">深水埗區</option>
-                    <option value="九龍城區">九龍城區</option>
-                    <option value="黃大仙區">黃大仙區</option>
-                    <option value="觀塘區">觀塘區</option>
-                    <option value="葵青區">葵青區</option>
-                    <option value="荃灣區">荃灣區</option>
-                    <option value="屯門區">屯門區</option>
-                    <option value="元朗區">元朗區</option>
-                    <option value="北區">北區</option>
-                    <option value="大埔區">大埔區</option>
-                    <option value="沙田區">沙田區</option>
-                    <option value="西貢區">西貢區</option>
-                    <option value="離島區">離島區</option>
-                </select>
-
-                <label class="toggle-pill" id="lbl-accessible"><input type="checkbox" id="accessibleFilter">♿ 無障礙</label>
-                <label class="toggle-pill" id="lbl-24h"><input type="checkbox" id="twentyFourFilter">🕒 24H</label>
-                <label class="toggle-pill" id="lbl-baby"><input type="checkbox" id="babyCareFilter">🍼 育嬰室</label>
-            </div>
-            <div class="panel-status">
-                <span id="resultCount">正在載入全港數據...</span>
-                <span id="sortHint">精選優先</span>
-            </div>
-        </div>
-
-        <div class="list-container" id="listContainer">
-            <div class="empty-state">⏳ 正在載入全港商場、公廁及康體設施數據...</div>
-        </div>
-    </aside>
-
-    <!-- 底部詳情互動卡片 -->
-    <div class="detail-sheet" id="detailSheet">
-        <div class="detail-header">
-            <div class="detail-title" id="detailTitle"></div>
-            <button class="detail-close" id="detailCloseBtn">✕</button>
-        </div>
-        <div class="detail-info" id="detailInfo"></div>
-        <div class="card-tags" id="detailTags"></div>
-        <div class="detail-actions">
-            <button class="btn-primary" id="detailRouteBtn">🚶 地圖步行路線</button>
-            <a class="btn-secondary" id="detailGmapsBtn" href="#" target="_blank" rel="noopener">🧭 Google Maps 導航</a>
-        </div>
-    </div>
-
-    <!-- 右下角懸浮操作按鈕 -->
-    <div class="fab-group">
-        <button class="fab-locate" id="geoBtn" title="定位目前位置">
-            <svg viewBox="0 0 24 24"><path d="M12 2L2 22l10-4 10 4L12 2z"/></svg>
-        </button>
-        <button class="fab-sos" id="closestBtn">🚨 急搵最近</button>
-    </div>
-
-    <!-- 輕量 Toast 提示 -->
-    <div class="toast" id="toast"></div>
-
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-    <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
-    <script src="https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.js"></script>
-
-    <script>
-        let map;
-        let markersCluster;
-        let toiletData = [];
-        let filteredData = [];
-        let selectedType = 'ALL';
-        let userLocation = null;
-        let userMarker = null;
-        let routingControl = null;
-
-        function safeStorageGet(key, fallback = null) {
-            try { return localStorage.getItem(key); } catch (e) { return fallback; }
-        }
-        function safeStorageSet(key, val) {
-            try { localStorage.setItem(key, val); } catch (e) {}
-        }
-
-        let isDarkMode = safeStorageGet('hk_toilet_theme') === 'dark';
-        let favorites = (() => {
-            try {
-                const parsed = JSON.parse(safeStorageGet('hk_toilet_favs') || '[]');
-                return new Set(Array.isArray(parsed) ? parsed : []);
-            } catch (e) { return new Set(); }
-        })();
-
-        const recommendedKeywords = [
-            "蘭桂坊", "中山紀念公園", "天水圍社區會堂", "屯門市廣場", "希慎廣場", "圓方",
-            "K11", "海港城", "太古廣場", "IFC", "朗豪坊", "M+", "香港故宮", "大館",
-            "如心廣場", "圍方", "AIRSIDE", "THE SOUTHSIDE", "新城市廣場", "YOHO"
-        ];
-
-        const styleConfig = {
-            '商場': { color: '#e11d48', icon: '🏬' },
-            '公廁': { color: '#10b981', icon: '🚽' },
-            '流動便溺設施': { color: '#f59e0b', icon: '🚚' },
-            '社區設施': { color: '#0071e3', icon: '🏛️' },
-            '體育館': { color: '#8b5cf6', icon: '🏟️' }
-        };
-
-        const districtCenters = [
-            { name: "中西區", lat: 22.2820, lng: 114.1550 },
-            { name: "灣仔區", lat: 22.2775, lng: 114.1815 },
-            { name: "東區", lat: 22.2810, lng: 114.2250 },
-            { name: "南區", lat: 22.2470, lng: 114.1580 },
-            { name: "油尖旺區", lat: 22.3110, lng: 114.1700 },
-            { name: "深水埗區", lat: 22.3310, lng: 114.1590 },
-            { name: "九龍城區", lat: 22.3230, lng: 114.1910 },
-            { name: "黃大仙區", lat: 22.3420, lng: 114.1950 },
-            { name: "觀塘區", lat: 22.3130, lng: 114.2260 },
-            { name: "葵青區", lat: 22.3570, lng: 114.1260 },
-            { name: "荃灣區", lat: 22.3710, lng: 114.1130 },
-            { name: "屯門區", lat: 22.3910, lng: 113.9760 },
-            { name: "元朗區", lat: 22.4450, lng: 114.0220 },
-            { name: "北區", lat: 22.4960, lng: 114.1380 },
-            { name: "大埔區", lat: 22.4510, lng: 114.1690 },
-            { name: "沙田區", lat: 22.3870, lng: 114.1950 },
-            { name: "西貢區", lat: 22.3150, lng: 114.2650 },
-            { name: "離島區", lat: 22.2650, lng: 113.9450 }
-        ];
-
-        function showToast(msg) {
-            const el = document.getElementById('toast');
-            el.textContent = msg;
-            el.classList.add('show');
-            clearTimeout(window._toastTimer);
-            window._toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
-        }
-
-        function applyTheme() {
-            document.documentElement.setAttribute('data-theme', isDarkMode ? 'dark' : 'light');
-            document.getElementById('themeToggleBtn').textContent = isDarkMode ? '☀️' : '🌙';
-        }
-
-        function initMap() {
-            map = L.map('map', { zoomControl: false, tap: true }).setView([22.3193, 114.1694], 12);
-
-            // 使用完全免費、免 API Key 的 OpenStreetMap 底圖（深色模式由 CSS 濾鏡自動切換）
-            L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                attribution: '&copy; OpenStreetMap contributors',
-                maxZoom: 19
-            }).addTo(map);
-
-            applyTheme();
-
-            markersCluster = L.markerClusterGroup({
-                chunkedLoading: true,
-                maxClusterRadius: 48,
-                spiderfyOnMaxZoom: true,
-                showCoverageOnHover: false
-            });
-            map.addLayer(markersCluster);
-
-            map.on('click', () => {
-                closeDetailSheet();
-            });
-        }
-
-        // 平滑聚焦地圖：避免重複點擊同一地點時觸發 flyTo 抖動／回彈
-        function focusMapOn(lat, lng, targetZoom = 16) {
-            if (!map) return;
-            const currentCenter = map.getCenter();
-            const currentZoom = map.getZoom();
-            const dist = calculateDistance(currentCenter.lat, currentCenter.lng, lat, lng);
-            const desiredZoom = Math.max(currentZoom, targetZoom);
-
-            // 若畫面已對準該地點（30米內）且縮放級別足夠，直接略過動畫避免抖動
-            if (dist < 30 && currentZoom >= targetZoom) {
-                return;
-            }
-
-            map.stop();
-            // 距離很近且縮放級別相同時，用 panTo 平滑平移，避免 flyTo 拋物線回彈
-            if (dist < 250 && currentZoom === desiredZoom) {
-                map.panTo([lat, lng], { animate: true, duration: 0.35 });
-            } else {
-                map.flyTo([lat, lng], desiredZoom, { duration: 0.65 });
-            }
-        }
-
-        function parseCoordinate(coordStr) {
-            if (!coordStr) return 0;
-            const str = String(coordStr).trim();
-            if (str.includes('-')) {
-                const parts = str.split('-');
-                return (parseFloat(parts[0]) || 0) + ((parseFloat(parts[1]) || 0) / 60) + ((parseFloat(parts[2]) || 0) / 3600);
-            }
-            return parseFloat(str);
-        }
-
-        function getGeoJsonCenter(geom) {
-            if (!geom || !geom.coordinates) return null;
-            if (geom.type === 'Point') {
-                const lng = parseFloat(geom.coordinates[0]);
-                const lat = parseFloat(geom.coordinates[1]);
-                return (!isNaN(lat) && !isNaN(lng)) ? { lat, lng } : null;
-            }
-            let ring = null;
-            if (geom.type === 'Polygon' && geom.coordinates[0]) ring = geom.coordinates[0];
-            else if (geom.type === 'MultiPolygon' && geom.coordinates[0] && geom.coordinates[0][0]) ring = geom.coordinates[0][0];
-            if (ring && ring.length > 0) {
-                let sumLat = 0, sumLng = 0;
-                ring.forEach(c => { sumLng += c[0]; sumLat += c[1]; });
-                const lat = sumLat / ring.length;
-                const lng = sumLng / ring.length;
-                return (!isNaN(lat) && !isNaN(lng)) ? { lat, lng } : null;
-            }
-            return null;
-        }
-
-        function extractFloor(address, name) {
-            const match = (address || '').match(/(\d+\s*樓|\d+\s*層|\d+\/F|地下|平台|閣樓)/i) || (name || '').match(/(\d+\s*樓|\d+\s*層|\d+\/F|地下|平台|閣樓)/i);
-            return match ? match[0] : null;
-        }
-
-        function checkIsRecommended(name, type, hasBabyCare, explicitFlag = false) {
-            if (explicitFlag === true) return true;
-            for (let kw of recommendedKeywords) {
-                if (name.includes(kw)) return true;
-            }
-            if (type === "社區設施" && hasBabyCare) return true;
-            return false;
-        }
-
-        function calculateDistance(lat1, lng1, lat2, lng2) {
-            const R = 6371e3;
-            const phi1 = lat1 * Math.PI / 180, phi2 = lat2 * Math.PI / 180;
-            const dPhi = (lat2 - lat1) * Math.PI / 180, dLambda = (lng2 - lng1) * Math.PI / 180;
-            const a = Math.sin(dPhi/2) * Math.sin(dPhi/2) + Math.cos(phi1) * Math.cos(phi2) * Math.sin(dLambda/2) * Math.sin(dLambda/2);
-            return R * (2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a)));
-        }
-
-        function isDuplicateLocation(lat, lng, thresholdMeters = 30) {
-            for (let item of toiletData) {
-                if (calculateDistance(lat, lng, item.lat, item.lng) < thresholdMeters) return true;
-            }
-            return false;
-        }
-
-        function isDuplicateMall(lat, lng, name) {
-            const cleanName = name.replace(/\s+/g, '').toLowerCase();
-            for (let item of toiletData) {
-                if (item.type !== '商場') continue;
-                const dist = calculateDistance(lat, lng, item.lat, item.lng);
-                if (dist < 100) return true;
-                const existingName = item.name.replace(/\s+/g, '').toLowerCase();
-                if (cleanName.length >= 2 && (existingName.includes(cleanName) || cleanName.includes(existingName))) {
-                    if (dist < 500) return true;
-                }
-            }
-            return false;
-        }
-
-        function inferDistrict(text, lat, lng) {
-            const t = text || "";
-            const rules = [
-                { d: "中西區", kws: ["中環", "上環", "西環", "金鐘", "堅尼地城", "半山", "山頂", "Central", "Sheung Wan", "Admiralty"] },
-                { d: "灣仔區", kws: ["灣仔", "銅鑼灣", "跑馬地", "大坑", "天后", "Wan Chai", "Causeway Bay"] },
-                { d: "東區", kws: ["北角", "鰂魚涌", "太古", "西灣河", "筲箕灣", "柴灣", "小西灣", "炮台山", "杏花", "康怡", "North Point", "Quarry Bay", "Chai Wan"] },
-                { d: "南區", kws: ["香港仔", "黃竹坑", "鴨脷洲", "赤柱", "淺水灣", "薄扶林", "數碼港", "石澳", "海怡", "置富", "華富", "Aberdeen", "Stanley"] },
-                { d: "油尖旺區", kws: ["尖沙咀", "旺角", "油麻地", "佐敦", "大角咀", "太子", "柯士甸", "奧海", "Tsim Sha Tsui", "Mong Kok", "Jordan"] },
-                { d: "深水埗區", kws: ["深水埗", "長沙灣", "荔枝角", "美孚", "石硤尾", "南昌", "海麗", "蘇屋", "Sham Shui Po", "Cheung Sha Wan"] },
-                { d: "九龍城區", kws: ["九龍城", "紅磡", "土瓜灣", "何文田", "啟德", "九龍塘", "黃埔", "愛民", "晴朗", "Hung Hom", "Kowloon City", "Kai Tak"] },
-                { d: "黃大仙區", kws: ["黃大仙", "鑽石山", "新蒲崗", "慈雲山", "樂富", "彩虹", "橫頭磡", "竹園", "鳳德", "Wong Tai Sin"] },
-                { d: "觀塘區", kws: ["觀塘", "九龍灣", "牛頭角", "藍田", "啟田", "德田", "平田", "匯景", "油塘", "秀茂坪", "鯉魚門", "麗港城", "順天", "安達", "安泰", "Kwun Tong", "Kowloon Bay", "Lam Tin"] },
-                { d: "葵青區", kws: ["葵涌", "葵芳", "葵興", "青衣", "長發", "石蔭", "大窩口", "Kwai Chung", "Tsing Yi"] },
-                { d: "荃灣區", kws: ["荃灣", "深井", "馬灣", "汀九", "老圍", "麗城", "愉景新城", "Tsuen Wan"] },
-                { d: "屯門區", kws: ["屯門", "兆康", "黃金海岸", "良景", "安定", "友愛", "山景", "大興", "蝴蝶", "Tuen Mun"] },
-                { d: "元朗區", kws: ["元朗", "天水圍", "錦田", "流浮山", "洪水橋", "天耀", "天瑞", "天盛", "頌富", "Yuen Long", "Tin Shui Wai"] },
-                { d: "北區", kws: ["上水", "粉嶺", "沙頭角", "打鼓嶺", "古洞", "鹿頸", "彩園", "花都", "牽晴間", "Sheung Shui", "Fanling"] },
-                { d: "大埔區", kws: ["大埔", "大美督", "太和", "科學園", "富善", "富亨", "運頭塘", "Tai Po"] },
-                { d: "沙田區", kws: ["沙田", "大圍", "馬鞍山", "火炭", "馬料水", "小瀝源", "禾輋", "瀝源", "廣源", "第一城", "石門", "頌安", "耀安", "Sha Tin", "Tai Wai", "Ma On Shan"] },
-                { d: "西貢區", kws: ["將軍澳", "坑口", "寶琳", "調景嶺", "康城", "西貢", "清水灣", "尚德", "彩明", "厚德", "新都城", "Sai Kung", "Tseung Kwan O"] },
-                { d: "離島區", kws: ["東涌", "大嶼山", "大澳", "梅窩", "長洲", "坪洲", "南丫島", "機場", "昂坪", "欣澳", "愉景灣", "逸東", "富東", "Tung Chung", "Lantau"] }
-            ];
-            for (let r of rules) {
-                if (r.kws.some(k => t.includes(k))) return r.d;
-            }
-            if (lat && lng) {
-                let best = "其他", minDist = Infinity;
-                for (let c of districtCenters) {
-                    const d = calculateDistance(lat, lng, c.lat, c.lng);
-                    if (d < minDist) { minDist = d; best = c.name; }
-                }
-                return best;
-            }
-            return "其他";
-        }
-
-        function cleanRemark(str) {
-            if (!str) return "";
-            const s = String(str).trim();
-            if (!s || /^(n\/a|na|none|null|-+|無)$/i.test(s)) return "";
-            return s;
-        }
-
-        async function fetchToiletData() {
-            toiletData = [];
-            const districtMap = {
-                'CW': '中西區', 'E': '東區', 'S': '南區', 'Wch': '灣仔區', 'Is': '離島區',
-                'YT': '油尖旺區', 'MK': '油尖旺區', 'YTM': '油尖旺區', 'SSP': '深水埗區',
-                'KC': '九龍城區', 'WTS': '黃大仙區', 'KT': '觀塘區', 'TW': '荃灣區',
-                'KwT': '葵青區', 'N': '北區', 'TP': '大埔區', 'SK': '西貢區',
-                'ST': '沙田區', 'TM': '屯門區', 'YL': '元朗區'
-            };
-
-            // 並行下載全部 7 個數據檔，大幅縮短手機及桌面首屏載入時間
-            const fetchJsonSafe = (url) => fetch(url).then(r => r.ok ? r.json() : null).catch(() => null);
-            const fetchTextSafe = (url) => fetch(url).then(r => r.ok ? r.text() : null).catch(() => null);
-
-            const [
-                mallRaw,
-                mallFloorsPatchRaw,
-                osmMallData,
-                xmlText,
-                gymRaw,
-                jsonRaw,
-                geoData
-            ] = await Promise.all([
-                fetchJsonSafe('malls.json'),
-                fetchJsonSafe('mall_floors.json'),
-                fetchJsonSafe('osm_malls.geojson'),
-                fetchTextSafe('toilets.xml'),
-                fetchJsonSafe('facility-sc.json'),
-                fetchJsonSafe('toilets.json'),
-                fetchJsonSafe('export.geojson')
-            ]);
-
-            const mallFloorsPatch = (mallFloorsPatchRaw && typeof mallFloorsPatchRaw === 'object') ? mallFloorsPatchRaw : {};
-
-            // 引擎 1：malls.json（精選商場庫，最優先）
-            if (Array.isArray(mallRaw)) {
-                mallRaw.forEach((item, idx) => {
-                    if (!item) return;
-                    const lat = parseFloat(item.Latitude), lng = parseFloat(item.Longitude);
-                    if (!isNaN(lat) && !isNaN(lng)) {
-                        const nm = (item.Name_tc || "未命名商場").trim();
-                        const addr = (item.Address_tc || "暫無地址").trim();
-                        const baby = item.Baby_care === "設有" || item.Baby_care === "Yes" || item.Baby_care === true;
-                        const acc = item.Barrier_free_access === "設有" || item.Barrier_free_access === "Yes" || item.Barrier_free_access === true;
-                        toiletData.push({
-                            id: 'mall_curated_' + idx, name: nm, address: addr,
-                            district: (item.District_tc || "其他").trim(), lat, lng,
-                            accessible: acc, hours: item.Opening_hours_tc || "10:00 - 22:00",
-                            type: "商場", babyCare: baby, remarks: cleanRemark(item.Remarks_tc),
-                            floor: (item.Floors_tc || extractFloor(addr, nm) || "").trim() || null,
-                            distance: null, isRecommended: checkIsRecommended(nm, "商場", baby, item.Recommended === true),
-                            isCurated: true
-                        });
-                    }
-                });
-            }
-
-            // 引擎 2：osm_malls.geojson + mall_floors.json 樓層補丁
-            if (osmMallData && Array.isArray(osmMallData.features)) {
-                osmMallData.features.forEach((feature, idx) => {
-                    const props = feature.properties || {};
-                    if (props.abandoned === "yes" || props.disused === "yes") return;
-                    const center = getGeoJsonCenter(feature.geometry);
-                    if (!center) return;
-                    const rawName = (props['name:zh-HK'] || props['name:zh-Hant'] || props['name:zh'] || props['name:yue'] || props.name || props['name:en'] || '').trim();
-                    if (!rawName || isDuplicateMall(center.lat, center.lng, rawName)) return;
-
-                    const patch = mallFloorsPatch[rawName] || null;
-                    let addr = (patch && patch.address) ? patch.address : (props['addr:full'] || '');
-                    if (!addr) {
-                        const street = props['addr:street:zh'] || props['addr:street'] || props['addr:place'] || '';
-                        const num = props['addr:housenumber'] || '';
-                        addr = street ? (street + (num ? ' ' + num : '')) : '';
-                    }
-                    const district = (patch && patch.district) ? patch.district : inferDistrict(rawName + " " + addr + " " + (props['addr:city'] || ''), center.lat, center.lng);
-                    if (!addr) addr = (district && district !== '其他') ? `${district}（請參考地圖位置）` : '請參考地圖位置';
-
-                    const acc = (patch && typeof patch.accessible === 'boolean') ? patch.accessible : (props.wheelchair === "yes" || props['toilets:wheelchair'] === "yes");
-                    const baby = (patch && typeof patch.babyCare === 'boolean') ? patch.babyCare : (props.baby_feeding === "yes" || props.diaper === "yes" || props.changing_table === "yes");
-                    const hours = props.opening_hours === "24/7" ? "24小時" : (props.opening_hours || "約 07:00 - 23:00（以商場為準）");
-                    const finalFloor = (patch && patch.floors) ? patch.floors : (props.level ? (props.level + " 樓") : null);
-                    const finalRemarks = (patch && cleanRemark(patch.remarks)) ? cleanRemark(patch.remarks) : "一般設有商場公用洗手間（實際樓層以現場指示為準）";
-
-                    toiletData.push({
-                        id: 'osm_mall_' + (props['@id'] || idx), name: rawName, address: addr,
-                        district, lat: center.lat, lng: center.lng, accessible: acc,
-                        hours, type: "商場", babyCare: baby, remarks: finalRemarks,
-                        floor: finalFloor, distance: null,
-                        isRecommended: checkIsRecommended(rawName, "商場", baby, false),
-                        isCurated: Boolean(patch && patch.floors)
-                    });
-                });
-            }
-
-            // 引擎 3：toilets.xml（食環署官方數據 — 嚴格過濾非廁所設施，踢走垃圾站/街市/墳場等）
-            if (xmlText) {
-                try {
-                    const allowedXmlTypes = new Set(['toilet', 'ap', 'portable_toilet', 'mobile_toilet', 'mall', 'bath']);
-                    const xmlDoc = new DOMParser().parseFromString(xmlText, 'text/xml');
-                    const maps = xmlDoc.getElementsByTagName('map');
-                    for (let i = 0; i < maps.length; i++) {
-                        const node = maps[i];
-                        const type = (node.getElementsByTagName('map_type')[0]?.textContent || '').trim().toLowerCase();
-                        if (!allowedXmlTypes.has(type)) continue;
-
-                        let finalType = "公廁";
-                        if (type === "mobile_toilet" || type === "portable_toilet") finalType = "流動便溺設施";
-                        else if (type === "mall") finalType = "商場";
-
-                        const coords = (node.getElementsByTagName('map_coordinate')[0]?.textContent || '').split(',');
-                        const lat = parseFloat(coords[0]), lng = parseFloat(coords[1]);
-                        const distRaw = (node.getElementsByTagName('districtID')[0]?.textContent || '').trim();
-                        const finalDistrict = districtMap[distRaw] || distRaw || "其他";
-
-                        if (!isNaN(lat) && !isNaN(lng)) {
-                            const addr = (node.getElementsByTagName('address_c')[0]?.textContent || "暫無地址").trim();
-                            const nm = (node.getElementsByTagName('name_c')[0]?.textContent || "未命名設施").trim();
-                            const baby = node.getElementsByTagName('baby_care')[0]?.textContent === "Yes";
-                            const rawRemark = cleanRemark(node.getElementsByTagName('remarks_c')[0]?.textContent);
-                            const typeNote = type === 'ap' ? '旱廁設施' : (type === 'bath' ? '公共浴室' : '');
-                            const finalRemark = [typeNote, rawRemark].filter(Boolean).join('・');
-
-                            toiletData.push({
-                                id: 'xml_' + (node.getElementsByTagName('mapID')[0]?.textContent || i),
-                                name: nm, address: addr, district: finalDistrict, lat, lng,
-                                accessible: node.getElementsByTagName('barrier_free')[0]?.textContent === "Yes",
-                                hours: node.getElementsByTagName('openHr_c')[0]?.textContent || "24小時",
-                                type: finalType, babyCare: baby,
-                                remarks: finalRemark,
-                                floor: extractFloor(addr, nm), distance: null,
-                                isRecommended: checkIsRecommended(nm, finalType, baby), isCurated: false
-                            });
-                        }
-                    }
-                } catch (e) { console.warn("toilets.xml 解析錯誤", e); }
-            }
-
-            // 引擎 4：facility-sc.json（康文署體育館）
-            if (Array.isArray(gymRaw)) {
-                gymRaw.forEach((item, idx) => {
-                    if (!item) return;
-                    const lat = parseCoordinate(item.Latitude), lng = parseCoordinate(item.Longitude);
-                    const baby = Boolean(item.Facilities_cn && (String(item.Facilities_cn).includes("育嬰") || String(item.Facilities_cn).includes("嬰兒")));
-                    if (lat && lng && !isNaN(lat) && !isNaN(lng) && !isDuplicateLocation(lat, lng, 30)) {
-                        const addr = (item.Address_cn || "暫無地址").trim();
-                        const nm = (item.Name_cn || "未命名體育館").trim();
-                        toiletData.push({
-                            id: 'gym_' + idx, name: nm, address: addr, district: (item.District_cn || "其他").trim(),
-                            lat, lng, accessible: true,
-                            hours: item.Opening_hours_cn ? item.Opening_hours_cn.replace(/<\/?[^>]+(>|$)/g, "") : "07:00 - 23:00",
-                            type: "體育館", babyCare: baby,
-                            remarks: item.Facilities_cn ? "附設: " + item.Facilities_cn.replace(/<\/?[^>]+(>|$)/g, "").substring(0, 60) + "..." : "",
-                            floor: extractFloor(addr, nm), distance: null,
-                            isRecommended: checkIsRecommended(nm, "體育館", baby), isCurated: false
-                        });
-                    }
-                });
-            }
-
-            // 引擎 5：toilets.json（社區會堂等）
-            if (Array.isArray(jsonRaw)) {
-                jsonRaw.forEach((item, idx) => {
-                    if (!item || item.Type === "公廁" || item.Type === "體育館") return;
-                    const lat = parseFloat(item.Latitude), lng = parseFloat(item.Longitude);
-                    if (!isNaN(lat) && !isNaN(lng) && !isDuplicateLocation(lat, lng, 35)) {
-                        const addr = (item.Address_tc || "暫無地址").trim();
-                        const nm = (item.Name_tc || "未命名設施").trim();
-                        const baby = item.Baby_care === "設有";
-                        const isMall = (item.Type && item.Type.includes("商場")) || nm.includes("商場") || nm.includes("廣場");
-                        const finalType = isMall ? "商場" : "社區設施";
-                        toiletData.push({
-                            id: 'json_' + idx, name: nm, address: addr, district: (item.District_tc || "其他").trim(),
-                            lat, lng, accessible: item.Barrier_free_access === "Yes" || item.Barrier_free_access === "設有",
-                            hours: item.Opening_hours_tc || "10:00 - 22:00", type: finalType, babyCare: baby,
-                            remarks: item.Type ? "設施類型: " + item.Type : "", floor: extractFloor(addr, nm),
-                            distance: null, isRecommended: checkIsRecommended(nm, finalType, baby), isCurated: false
-                        });
-                    }
-                });
-            }
-
-            // 引擎 6：export.geojson（已反查補全之 OpenStreetMap 公園／社區洗手間）
-            if (geoData && Array.isArray(geoData.features)) {
-                geoData.features.forEach((feature, idx) => {
-                    const props = feature.properties || {};
-                    if (props.abandoned === "yes" || props['demolished:building'] || props.access === "no" || props.access === "private" || props.access === "permit" || props.border_zone === "yes") return;
-                    const center = getGeoJsonCenter(feature.geometry);
-                    if (!center || isDuplicateLocation(center.lat, center.lng, 35)) return;
-
-                    let rawName = props['name:zh'] || props['name:zh-HK'] || props['name:yue'] || props['name:zh_CN'] || props.name || '';
-                    if (!rawName && props['addr:housename']) rawName = props['addr:housename'] + "洗手間";
-
-                    const op = String(props.operator || props['operator:short'] || props.owner || '');
-                    const isFEHD = op.includes("FEHD") || op.includes("食環署") || op.includes("食物環境衞生署") || rawName.includes("公廁") || rawName.includes("旱廁") || rawName.includes("尿廁");
-                    const isMallLike = /商場|廣場|Mall|Plaza|Centre|Center/i.test(rawName) || props.indoor === "yes" || props.indoor === "room";
-
-                    let finalType = isFEHD ? "公廁" : (isMallLike ? "商場" : "社區設施");
-                    const finalName = rawName ? rawName.trim() : (finalType === "公廁" ? "公廁" : "社區/公園洗手間");
-
-                    let finalAddr = props['addr:full'] || "";
-                    if (!finalAddr) {
-                        const street = props['addr:street:zh'] || props['addr:street'] || props['addr:place'] || "";
-                        const houseNum = props['addr:housenumber'] || "";
-                        finalAddr = street ? (street + (houseNum ? " " + houseNum : "")) : "";
-                    }
-                    const inferredDistrict = inferDistrict(finalName + " " + finalAddr + " " + (props['addr:city'] || ""), center.lat, center.lng);
-                    if (!finalAddr) finalAddr = (inferredDistrict && inferredDistrict !== '其他') ? `${inferredDistrict}（請參考地圖位置）` : "請參考地圖位置";
-
-                    let floorInfo = props.level ? (props.level + " 樓") : extractFloor(finalAddr, finalName);
-                    let extraRemark = "";
-                    if (props.fee === "yes") extraRemark += " [⚠️此設施需收費]";
-                    if (props.indoor === "yes" || props.indoor === "room") extraRemark += " [室內設施]";
-
-                    const acc = props.wheelchair === "yes" || props['toilets:wheelchair'] === "yes";
-                    const baby = props.baby_feeding === "yes" || props.diaper === "yes" || props.changing_table === "yes";
-
-                    toiletData.push({
-                        id: 'osm_' + (props['@id'] || idx), name: finalName, address: finalAddr,
-                        district: inferredDistrict, lat: center.lat, lng: center.lng,
-                        accessible: acc, hours: props.opening_hours === "24/7" ? "24小時" : (props.opening_hours || "開放時間以現場為準"),
-                        type: finalType, babyCare: baby, remarks: extraRemark.trim(),
-                        floor: floorInfo, distance: null,
-                        isRecommended: checkIsRecommended(finalName, finalType, baby), isCurated: false
-                    });
-                });
-            }
-
-            filterData();
-        }
-
-        function updateCategoryCounts(baseList) {
-            const counts = { ALL: baseList.length, RECOMMEND: 0, FAVORITES: 0, '商場': 0, '公廁': 0, '體育館': 0, '社區設施': 0, '流動便溺設施': 0 };
-            baseList.forEach(i => {
-                if (i.isRecommended) counts.RECOMMEND++;
-                if (favorites.has(i.id)) counts.FAVORITES++;
-                if (counts[i.type] !== undefined) counts[i.type]++;
-            });
-            Object.keys(counts).forEach(k => {
-                const el = document.getElementById('cnt-' + k);
-                if (el) el.textContent = counts[k];
-            });
-        }
-
-        function toggleFavorite(id, e) {
-            if (e) e.stopPropagation();
-            if (favorites.has(id)) {
-                favorites.delete(id);
-                showToast("已從收藏移除");
-            } else {
-                favorites.add(id);
-                showToast("❤️ 已加入我的收藏");
-            }
-            safeStorageSet('hk_toilet_favs', JSON.stringify([...favorites]));
-            filterData();
-        }
-
-        function formatDistance(meters) {
-            if (meters === null || meters === undefined) return '';
-            return meters >= 1000 ? `${(meters / 1000).toFixed(1)} km` : `${Math.round(meters)} m`;
-        }
-
-        function estimateWalkMin(meters) {
-            if (meters === null || meters === undefined) return '';
-            const mins = Math.max(1, Math.round(meters / 75));
-            return `約 ${mins} 分鐘`;
-        }
-
-        function openDetailSheet(item) {
-            const cfg = styleConfig[item.type] || { icon: '📍' };
-            const isFav = favorites.has(item.id);
-
-            document.getElementById('detailTitle').innerHTML = `
-                <span>${cfg.icon} ${item.name}</span>
-                <button class="fav-btn" id="detailFavBtn" title="收藏">${isFav ? '❤️' : '🤍'}</button>
-            `;
-            document.getElementById('detailFavBtn').onclick = (e) => {
-                toggleFavorite(item.id, e);
-                openDetailSheet(item);
-            };
-
-            let infoHtml = `<div>📍 ${item.address}</div>`;
-            if (item.floor) infoHtml += `<div class="card-floor">🏢 洗手間樓層：${item.floor}</div>`;
-            infoHtml += `<div>🕒 開放時間：${item.hours}</div>`;
-            if (item.distance !== null) {
-                infoHtml += `<div style="color:var(--accent); font-weight:600;">🏃 距離你 ${formatDistance(item.distance)}（步行${estimateWalkMin(item.distance)}）</div>`;
-            }
-            if (item.remarks) infoHtml += `<div class="detail-tip">💡 ${item.remarks}</div>`;
-            document.getElementById('detailInfo').innerHTML = infoHtml;
-
-            let tagsHtml = `<span class="tag ${item.type === '商場' ? 'tag-mall' : ''}">${item.type}</span>`;
-            if (item.district && item.district !== '其他') tagsHtml += `<span class="tag">${item.district}</span>`;
-            if (item.isRecommended) tagsHtml += `<span class="tag tag-rec">👍 推薦</span>`;
-            if (item.accessible) tagsHtml += `<span class="tag tag-acc">♿ 無障礙</span>`;
-            if (item.babyCare) tagsHtml += `<span class="tag tag-baby">🍼 育嬰室</span>`;
-            document.getElementById('detailTags').innerHTML = tagsHtml;
-
-            document.getElementById('detailRouteBtn').onclick = () => startRouting(item.lat, item.lng, item.name);
-            document.getElementById('detailGmapsBtn').href = `https://www.google.com/maps/dir/?api=1&destination=${item.lat},${item.lng}&travelmode=walking`;
-
-            document.getElementById('detailSheet').classList.add('open');
-
-            if (window.innerWidth <= 768) {
-                setMobileDrawerState('peek');
-            }
-            syncMobileFabVisibility();
-        }
-
-        function closeDetailSheet() {
-            document.getElementById('detailSheet').classList.remove('open');
-            syncMobileFabVisibility();
-        }
-
-        function setMobileDrawerState(state) {
-            const panel = document.getElementById('sidePanel');
-            panel.classList.remove('mobile-peek', 'mobile-full');
-            if (state === 'peek') panel.classList.add('mobile-peek');
-            else if (state === 'full') panel.classList.add('mobile-full');
-            syncMobileFabVisibility();
-        }
-
-        function syncMobileFabVisibility() {
-            const isMobile = window.innerWidth <= 768;
-            const panel = document.getElementById('sidePanel');
-            const detailOpen = document.getElementById('detailSheet').classList.contains('open');
-            const drawerExpanded = !panel.classList.contains('mobile-peek');
-            document.body.classList.toggle('mobile-ui-covered', isMobile && (drawerExpanded || detailOpen));
-        }
-
-        function filterData() {
-            markersCluster.clearLayers();
-
-            const district = document.getElementById('districtFilter').value;
-            const isAccessible = document.getElementById('accessibleFilter').checked;
-            const is24Hours = document.getElementById('twentyFourFilter').checked;
-            const isBabyCare = document.getElementById('babyCareFilter').checked;
-            const keyword = document.getElementById('searchKeyword').value.trim().toLowerCase();
-
-            if (userLocation) {
-                toiletData.forEach(item => {
-                    item.distance = calculateDistance(userLocation.lat, userLocation.lng, item.lat, item.lng);
-                });
-            }
-
-            // 先按地區 / 設施 / 關鍵字篩選，用來計算各分類膠囊數字
-            const baseFiltered = toiletData.filter(item => {
-                if (district !== 'ALL' && item.district !== district) return false;
-                if (isAccessible && !item.accessible) return false;
-                if (is24Hours && !item.hours.includes('24') && !item.hours.includes('二十四')) return false;
-                if (isBabyCare && !item.babyCare) return false;
-                if (keyword) {
-                    const hit = item.name.toLowerCase().includes(keyword) ||
-                        item.address.toLowerCase().includes(keyword) ||
-                        (item.floor && item.floor.toLowerCase().includes(keyword)) ||
-                        (item.district && item.district.toLowerCase().includes(keyword)) ||
-                        (item.remarks && item.remarks.toLowerCase().includes(keyword));
-                    if (!hit) return false;
-                }
-                return true;
-            });
-
-            updateCategoryCounts(baseFiltered);
-
-            filteredData = baseFiltered.filter(item => {
-                if (selectedType === 'RECOMMEND') return item.isRecommended;
-                if (selectedType === 'FAVORITES') return favorites.has(item.id);
-                if (selectedType !== 'ALL' && item.type !== selectedType) return false;
-                return true;
-            });
-
-            if (userLocation) {
-                filteredData.sort((a, b) => (a.distance || 0) - (b.distance || 0));
-                document.getElementById('sortHint').textContent = '按距離由近至遠';
-            } else {
-                filteredData.sort((a, b) => {
-                    if (a.isCurated && !b.isCurated) return -1;
-                    if (!a.isCurated && b.isCurated) return 1;
-                    if (a.type === '商場' && b.type !== '商場') return -1;
-                    if (a.type !== '商場' && b.type === '商場') return 1;
-                    if (a.isRecommended && !b.isRecommended) return -1;
-                    if (!a.isRecommended && b.isRecommended) return 1;
-                    return 0;
-                });
-                document.getElementById('sortHint').textContent = '精選商場優先';
-            }
-
-            // 批次加入 Cluster Markers（高效不卡頓）
-            const markersToAdd = [];
-            filteredData.forEach(item => {
-                const cfg = styleConfig[item.type] || { color: '#6b7280', icon: '📍' };
-                const bgColor = item.type === '商場' ? '#e11d48' : (item.isRecommended ? '#f59e0b' : cfg.color);
-                const icon = L.divIcon({
-                    html: `<div class="map-pin ${item.isRecommended ? 'rec' : ''}" style="background:${bgColor};">${cfg.icon}</div>`,
-                    className: 'custom-pin-wrap',
-                    iconSize: [32, 32],
-                    iconAnchor: [16, 16]
-                });
-                const marker = L.marker([item.lat, item.lng], { icon });
-                marker.on('click', (e) => {
-                    L.DomEvent.stopPropagation(e);
-                    focusMapOn(item.lat, item.lng, 16);
-                    openDetailSheet(item);
-                });
-                markersToAdd.push(marker);
-            });
-            markersCluster.addLayers(markersToAdd);
-
-            // 渲染列表（上限 150 筆以確保手機極速滑動，並提供提示）
-            const listContainer = document.getElementById('listContainer');
-            listContainer.innerHTML = '';
-
-            if (filteredData.length === 0) {
-                listContainer.innerHTML = `<div class="empty-state">😅 搵唔到符合條件嘅洗手間<br>試吓清除搜尋字或者轉返「全港 18 區」</div>`;
-            } else {
-                const maxRender = 150;
-                const frag = document.createDocumentFragment();
-
-                filteredData.slice(0, maxRender).forEach(item => {
-                    const cfg = styleConfig[item.type] || { icon: '📍' };
-                    const isFav = favorites.has(item.id);
-                    const card = document.createElement('div');
-                    card.className = 'facility-card';
-                    card.innerHTML = `
-                        <div class="card-top">
-                            <div class="card-title">${cfg.icon} ${item.name}</div>
-                            <div class="card-right">
-                                ${item.distance !== null ? `<span class="dist-pill">${formatDistance(item.distance)}</span>` : ''}
-                                <button class="fav-btn" title="收藏">${isFav ? '❤️' : '🤍'}</button>
-                            </div>
-                        </div>
-                        <div class="card-addr">${item.address}</div>
-                        ${item.floor ? `<div class="card-floor">🏢 ${item.floor}</div>` : ''}
-                        <div class="card-tags">
-                            <span class="tag ${item.type === '商場' ? 'tag-mall' : ''}">${item.type}</span>
-                            ${item.district && item.district !== '其他' ? `<span class="tag">${item.district}</span>` : ''}
-                            ${item.isRecommended ? `<span class="tag tag-rec">👍 推薦</span>` : ''}
-                            ${item.accessible ? `<span class="tag tag-acc">♿ 無障礙</span>` : ''}
-                            ${item.babyCare ? `<span class="tag tag-baby">🍼 育嬰室</span>` : ''}
-                        </div>
-                    `;
-                    card.querySelector('.fav-btn').addEventListener('click', (e) => toggleFavorite(item.id, e));
-                    card.addEventListener('click', () => {
-                        document.querySelectorAll('.facility-card').forEach(c => c.classList.remove('selected'));
-                        card.classList.add('selected');
-                        focusMapOn(item.lat, item.lng, 16);
-                        openDetailSheet(item);
-                    });
-                    frag.appendChild(card);
-                });
-
-                if (filteredData.length > maxRender) {
-                    const moreNote = document.createElement('div');
-                    moreNote.className = 'empty-state';
-                    moreNote.style.padding = '14px';
-                    moreNote.textContent = `地圖已顯示全部 ${filteredData.length} 個地點（列表先顯示頭 ${maxRender} 個，請開啟定位或縮小地區篩選）`;
-                    frag.appendChild(moreNote);
-                }
-                listContainer.appendChild(frag);
-            }
-
-            document.getElementById('resultCount').innerHTML = `共 <strong>${filteredData.length}</strong> 個地點`;
-        }
-
-        function getLiveLocation(callback = null) {
-            if (!navigator.geolocation) { showToast("瀏覽器不支援 GPS 定位"); return; }
-            showToast("📡 正在獲取你的定位...");
-            navigator.geolocation.getCurrentPosition(
-                (pos) => {
-                    userLocation = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-                    if (userMarker) map.removeLayer(userMarker);
-                    const uIcon = L.divIcon({ html: `<div class="user-pulse"></div>`, className: '', iconSize: [18, 18], iconAnchor: [9, 9] });
-                    userMarker = L.marker([userLocation.lat, userLocation.lng], { icon: uIcon }).addTo(map);
-                    map.flyTo([userLocation.lat, userLocation.lng], 15, { duration: 0.8 });
-                    filterData();
-                    showToast("✅ 定位成功，已按距離排序");
-                    if (callback) callback();
-                },
-                () => showToast("⚠️ 請允許瀏覽器存取你的定位權限"),
-                { enableHighAccuracy: true, timeout: 10000 }
-            );
-        }
-
-        function findClosestToilet() {
-            const goNearest = () => {
-                if (filteredData.length === 0) { showToast("附近暫無符合條件的設施"); return; }
-                const nearest = filteredData[0];
-                focusMapOn(nearest.lat, nearest.lng, 16);
-                openDetailSheet(nearest);
-                startRouting(nearest.lat, nearest.lng, nearest.name);
-            };
-            if (userLocation) {
-                filterData();
-                goNearest();
-            } else {
-                getLiveLocation(goNearest);
-            }
-        }
-
-        function startRouting(destLat, destLng, destName = '') {
-            if (!userLocation) {
-                getLiveLocation(() => startRouting(destLat, destLng, destName));
-                return;
-            }
-            if (routingControl) map.removeControl(routingControl);
-
-            const banner = document.getElementById('routeBanner');
-            const summaryEl = document.getElementById('routeSummary');
-            banner.style.display = 'flex';
-            summaryEl.textContent = `🚶 正在規劃前往 ${destName || '目的地'}...`;
-
-            routingControl = L.Routing.control({
-                waypoints: [L.latLng(userLocation.lat, userLocation.lng), L.latLng(destLat, destLng)],
-                router: L.Routing.osrmv1({ serviceUrl: 'https://router.project-osrm.org/route/v1', profile: 'foot' }),
-                lineOptions: { styles: [{ color: '#0071e3', opacity: 0.9, weight: 6 }] },
-                createMarker: () => null,
-                addWaypoints: false,
-                fitSelectedRoutes: true,
-                show: false
-            }).on('routesfound', (e) => {
-                const s = e.routes[0].summary;
-                const mins = Math.max(1, Math.round(s.totalTime / 60));
-                summaryEl.textContent = `🚶 ${formatDistance(s.totalDistance)} • 約 ${mins} 分鐘`;
-            }).on('routingerror', () => {
-                summaryEl.textContent = `⚠️ 路線伺服器繁忙，建議用 Google Maps 導航`;
-            }).addTo(map);
-        }
-
-        function clearRoute() {
-            if (routingControl) {
-                map.removeControl(routingControl);
-                routingControl = null;
-            }
-            document.getElementById('routeBanner').style.display = 'none';
-        }
-
-        function handleSearchSuggestions() {
-            const inputEl = document.getElementById('searchKeyword');
-            const input = inputEl.value.trim().toLowerCase();
-            document.getElementById('clearSearchBtn').style.display = input ? 'flex' : 'none';
-            const box = document.getElementById('suggestionBox');
-            if (!input) { box.style.display = 'none'; return; }
-
-            const matches = toiletData.filter(item =>
-                item.name.toLowerCase().includes(input) ||
-                item.address.toLowerCase().includes(input) ||
-                (item.district && item.district.toLowerCase().includes(input)) ||
-                (item.floor && item.floor.toLowerCase().includes(input))
-            ).slice(0, 6);
-
-            if (matches.length === 0) { box.style.display = 'none'; return; }
-            box.innerHTML = '';
-            matches.forEach(item => {
-                const cfg = styleConfig[item.type] || { icon: '📍' };
-                const div = document.createElement('div');
-                div.className = 'suggestion-item';
-                div.innerHTML = `<span>${cfg.icon} ${item.name}</span><span class="suggestion-dist">${item.district !== '其他' ? item.district : item.type}</span>`;
-                div.addEventListener('click', () => {
-                    inputEl.value = item.name;
-                    box.style.display = 'none';
-                    filterData();
-                    focusMapOn(item.lat, item.lng, 16);
-                    openDetailSheet(item);
-                });
-                box.appendChild(div);
-            });
-            box.style.display = 'block';
-        }
-
-        // 事件綁定
-        document.getElementById('themeToggleBtn').addEventListener('click', () => {
-            isDarkMode = !isDarkMode;
-            safeStorageSet('hk_toilet_theme', isDarkMode ? 'dark' : 'light');
-            applyTheme();
-        });
-
-        document.getElementById('desktopToggleBtn').addEventListener('click', () => {
-            const panel = document.getElementById('sidePanel');
-            const btn = document.getElementById('desktopToggleBtn');
-            const hidden = panel.classList.toggle('desktop-hidden');
-            btn.classList.toggle('collapsed', hidden);
-            btn.textContent = hidden ? '▶' : '◀';
-        });
-
-        // 手機三段式抽屜切換：支援點擊 + 手指上下掃動 (Touch Swipe)
-        let swipeJustHappened = false;
-
-        document.getElementById('mobileSheetToggle').addEventListener('click', () => {
-            if (swipeJustHappened) { swipeJustHappened = false; return; }
-            const panel = document.getElementById('sidePanel');
-            if (panel.classList.contains('mobile-peek')) {
-                setMobileDrawerState('half');
-            } else if (!panel.classList.contains('mobile-full')) {
-                setMobileDrawerState('full');
-            } else {
-                setMobileDrawerState('peek');
-            }
-        });
-
-        (function initDrawerSwipe() {
-            const panel = document.getElementById('sidePanel');
-            const swipeZones = [
-                document.getElementById('mobileSheetToggle'),
-                panel.querySelector('.panel-controls')
-            ];
-            let startY = null;
-
-            swipeZones.forEach(zone => {
-                if (!zone) return;
-                zone.addEventListener('touchstart', (e) => {
-                    if (window.innerWidth > 768) return;
-                    if (e.target.closest('select, input, label, button')) return;
-                    startY = e.touches[0].clientY;
-                }, { passive: true });
-
-                zone.addEventListener('touchend', (e) => {
-                    if (startY === null || window.innerWidth > 768) return;
-                    const endY = e.changedTouches[0].clientY;
-                    const deltaY = endY - startY;
-                    startY = null;
-
-                    if (Math.abs(deltaY) < 28) return;
-                    swipeJustHappened = true;
-                    setTimeout(() => { swipeJustHappened = false; }, 250);
-
-                    if (deltaY < 0) {
-                        // 向上掃：收起 -> 半開 -> 全開
-                        if (panel.classList.contains('mobile-peek')) setMobileDrawerState('half');
-                        else setMobileDrawerState('full');
-                    } else {
-                        // 向下掃：全開 -> 半開 -> 收起
-                        if (panel.classList.contains('mobile-full')) setMobileDrawerState('half');
-                        else setMobileDrawerState('peek');
-                    }
-                }, { passive: true });
-            });
-
-            window.addEventListener('resize', syncMobileFabVisibility);
-        })();
-
-        document.getElementById('typeFilterGroup').addEventListener('click', (e) => {
-            const btn = e.target.closest('.chip');
-            if (!btn) return;
-            document.querySelectorAll('.chip').forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
-            selectedType = btn.getAttribute('data-type');
-            filterData();
-        });
-
-        ['accessibleFilter', 'twentyFourFilter', 'babyCareFilter'].forEach(id => {
-            const cb = document.getElementById(id);
-            cb.addEventListener('change', () => {
-                cb.parentElement.classList.toggle('checked', cb.checked);
-                filterData();
-            });
-        });
-
-        let searchDebounceTimer = null;
-        document.getElementById('searchKeyword').addEventListener('input', () => {
-            handleSearchSuggestions();
-            clearTimeout(searchDebounceTimer);
-            searchDebounceTimer = setTimeout(filterData, 200);
-        });
-        document.getElementById('clearSearchBtn').addEventListener('click', () => {
-            document.getElementById('searchKeyword').value = '';
-            document.getElementById('clearSearchBtn').style.display = 'none';
-            document.getElementById('suggestionBox').style.display = 'none';
-            filterData();
-        });
-        document.addEventListener('click', (e) => {
-            if (!e.target.closest('.search-shell')) document.getElementById('suggestionBox').style.display = 'none';
-        });
-
-        document.getElementById('districtFilter').addEventListener('change', filterData);
-        document.getElementById('geoBtn').addEventListener('click', () => getLiveLocation());
-        document.getElementById('closestBtn').addEventListener('click', findClosestToilet);
-        document.getElementById('detailCloseBtn').addEventListener('click', closeDetailSheet);
-        document.getElementById('clearRouteBtn').addEventListener('click', clearRoute);
-
-        window.onload = () => { initMap(); fetchToiletData(); syncMobileFabVisibility(); };
-    </script>
-</body>
-</html>
+[
+  {
+    "Name_tc": "港鐵堅尼地城站洗手間",
+    "Line_tc": "港島綫",
+    "District_tc": "中西區",
+    "Gate_area": "閘內",
+    "Location_tc": "大堂（閘內，近A/B出口方向）",
+    "Address_tc": "堅尼地城士美菲路（港鐵堅尼地城站）",
+    "Latitude": 22.2812,
+    "Longitude": 114.1289,
+    "Opening_hours_tc": "約 06:00 - 00:30（港鐵服務時間）",
+    "Accessible": true,
+    "Baby_care": true,
+    "Remarks_tc": "西港島綫新式車站，設無障礙洗手間及育嬰室；閘外可步行至士美菲路市政大廈"
+  },
+  {
+    "Name_tc": "港鐵香港大學站洗手間",
+    "Line_tc": "港島綫",
+    "District_tc": "中西區",
+    "Gate_area": "閘內",
+    "Location_tc": "大堂（閘內，近B/C出口升降機大堂附近）",
+    "Address_tc": "薄扶林道／卑路乍街（港鐵香港大學站）",
+    "Latitude": 22.284,
+    "Longitude": 114.1355,
+    "Opening_hours_tc": "約 06:00 - 00:30（港鐵服務時間）",
+    "Accessible": true,
+    "Baby_care": true,
+    "Remarks_tc": "閘內設有洗手間及育嬰室；未入閘可由C2出口直達西寶城"
+  },
+  {
+    "Name_tc": "港鐵西營盤站洗手間",
+    "Line_tc": "港島綫",
+    "District_tc": "中西區",
+    "Gate_area": "閘內",
+    "Location_tc": "大堂（閘內，近A/B出口方向）",
+    "Address_tc": "西營盤皇后大道西（港鐵西營盤站）",
+    "Latitude": 22.2858,
+    "Longitude": 114.1426,
+    "Opening_hours_tc": "約 06:00 - 00:30（港鐵服務時間）",
+    "Accessible": true,
+    "Baby_care": true,
+    "Remarks_tc": "西港島綫車站，洗手間企理並設育嬰室"
+  },
+  {
+    "Name_tc": "港鐵中環站洗手間",
+    "Line_tc": "港島綫 / 荃灣綫",
+    "District_tc": "中西區",
+    "Gate_area": "閘內",
+    "Location_tc": "畢打街大堂（閘內，近A/B/C/D出口及往香港站通道方向）",
+    "Address_tc": "中環遮打道／畢打街（港鐵中環站）",
+    "Latitude": 22.2819,
+    "Longitude": 114.1582,
+    "Opening_hours_tc": "約 06:00 - 00:30（港鐵服務時間）",
+    "Accessible": true,
+    "Baby_care": false,
+    "Remarks_tc": "位於閘內付費區，繁忙時間人流較多；閘外建議去置地廣場或IFC"
+  },
+  {
+    "Name_tc": "港鐵金鐘站洗手間",
+    "Line_tc": "港島綫 / 荃灣綫 / 南港島綫 / 東鐵綫",
+    "District_tc": "中西區",
+    "Gate_area": "閘內",
+    "Location_tc": "L2大堂（近E出口／南港島綫方向）及L3轉車層（近東鐵綫方向）",
+    "Address_tc": "金鐘道93號（港鐵金鐘站）",
+    "Latitude": 22.279,
+    "Longitude": 114.1646,
+    "Opening_hours_tc": "約 06:00 - 00:30（港鐵服務時間）",
+    "Accessible": true,
+    "Baby_care": true,
+    "Remarks_tc": "四綫轉車站，L3東鐵綫擴建部分洗手間較新淨並設育嬰室；閘外可去太古廣場"
+  },
+  {
+    "Name_tc": "港鐵灣仔站洗手間",
+    "Line_tc": "港島綫",
+    "District_tc": "灣仔區",
+    "Gate_area": "閘內",
+    "Location_tc": "大堂（閘內，近A3/B出口方向）",
+    "Address_tc": "灣仔軒尼詩道（港鐵灣仔站）",
+    "Latitude": 22.2776,
+    "Longitude": 114.1732,
+    "Opening_hours_tc": "約 06:00 - 00:30（港鐵服務時間）",
+    "Accessible": true,
+    "Baby_care": false,
+    "Remarks_tc": "位於閘內付費區；未入閘可去D出口囍匯（利東街）"
+  },
+  {
+    "Name_tc": "港鐵銅鑼灣站洗手間",
+    "Line_tc": "港島綫",
+    "District_tc": "灣仔區",
+    "Gate_area": "閘內",
+    "Location_tc": "東大堂（閘內，近D/E/F出口方向）",
+    "Address_tc": "銅鑼灣軒尼詩道（港鐵銅鑼灣站）",
+    "Latitude": 22.2803,
+    "Longitude": 114.1851,
+    "Opening_hours_tc": "約 06:00 - 00:30（港鐵服務時間）",
+    "Accessible": true,
+    "Baby_care": false,
+    "Remarks_tc": "閘內應急方便，但繁忙時段易排隊；閘外可直達希慎廣場或時代廣場"
+  },
+  {
+    "Name_tc": "港鐵北角站洗手間",
+    "Line_tc": "港島綫 / 將軍澳綫",
+    "District_tc": "東區",
+    "Gate_area": "閘內",
+    "Location_tc": "大堂（閘內，近B出口方向）",
+    "Address_tc": "北角英皇道（港鐵北角站）",
+    "Latitude": 22.2908,
+    "Longitude": 114.2008,
+    "Opening_hours_tc": "約 06:00 - 00:30（港鐵服務時間）",
+    "Accessible": true,
+    "Baby_care": false,
+    "Remarks_tc": "過海轉車站閘內洗手間；閘外可去北角匯"
+  },
+  {
+    "Name_tc": "港鐵鰂魚涌站洗手間",
+    "Line_tc": "港島綫 / 將軍澳綫",
+    "District_tc": "東區",
+    "Gate_area": "閘內",
+    "Location_tc": "大堂（閘內，近A/B出口轉乘通道附近）",
+    "Address_tc": "鰂魚涌英皇道（港鐵鰂魚涌站）",
+    "Latitude": 22.2879,
+    "Longitude": 114.2096,
+    "Opening_hours_tc": "約 06:00 - 00:30（港鐵服務時間）",
+    "Accessible": true,
+    "Baby_care": false,
+    "Remarks_tc": "轉車通道較長，洗手間設於閘內付費區"
+  },
+  {
+    "Name_tc": "港鐵太古站洗手間",
+    "Line_tc": "港島綫",
+    "District_tc": "東區",
+    "Gate_area": "閘內",
+    "Location_tc": "大堂（閘內，近D/E出口方向）",
+    "Address_tc": "太古康山道（港鐵太古站）",
+    "Latitude": 22.2846,
+    "Longitude": 114.2165,
+    "Opening_hours_tc": "約 06:00 - 00:30（港鐵服務時間）",
+    "Accessible": true,
+    "Baby_care": false,
+    "Remarks_tc": "閘內設有洗手間；未入閘可由D2/E出口去太古城中心或康怡廣場"
+  },
+  {
+    "Name_tc": "港鐵柴灣站洗手間",
+    "Line_tc": "港島綫",
+    "District_tc": "東區",
+    "Gate_area": "閘內",
+    "Location_tc": "大堂（閘內，近A/E出口方向）",
+    "Address_tc": "柴灣新翠花園（港鐵柴灣站）",
+    "Latitude": 22.2647,
+    "Longitude": 114.2371,
+    "Opening_hours_tc": "約 06:00 - 00:30（港鐵服務時間）",
+    "Accessible": true,
+    "Baby_care": false,
+    "Remarks_tc": "港島綫終點站，閘內設有洗手間；閘外可去新翠商場或興華廣場"
+  },
+  {
+    "Name_tc": "港鐵海洋公園站洗手間",
+    "Line_tc": "南港島綫",
+    "District_tc": "南區",
+    "Gate_area": "閘內",
+    "Location_tc": "大堂（閘內，近B出口往海洋公園正門方向）",
+    "Address_tc": "黃竹坑海洋公園道（港鐵海洋公園站）",
+    "Latitude": 22.2487,
+    "Longitude": 114.1742,
+    "Opening_hours_tc": "約 06:00 - 00:30（港鐵服務時間）",
+    "Accessible": true,
+    "Baby_care": true,
+    "Remarks_tc": "新式車站，乾淨企理並設育嬰室"
+  },
+  {
+    "Name_tc": "港鐵黃竹坑站洗手間",
+    "Line_tc": "南港島綫",
+    "District_tc": "南區",
+    "Gate_area": "閘內",
+    "Location_tc": "大堂（閘內，近A/B出口方向）",
+    "Address_tc": "黃竹坑香葉道（港鐵黃竹坑站）",
+    "Latitude": 22.2481,
+    "Longitude": 114.1682,
+    "Opening_hours_tc": "約 06:00 - 00:30（港鐵服務時間）",
+    "Accessible": true,
+    "Baby_care": true,
+    "Remarks_tc": "設無障礙洗手間及育嬰室；閘外可直達THE SOUTHSIDE商場"
+  },
+  {
+    "Name_tc": "港鐵利東站洗手間",
+    "Line_tc": "南港島綫",
+    "District_tc": "南區",
+    "Gate_area": "閘內",
+    "Location_tc": "大堂（閘內，近A出口方向）",
+    "Address_tc": "鴨脷洲大街／利東邨道（港鐵利東站）",
+    "Latitude": 22.2423,
+    "Longitude": 114.1561,
+    "Opening_hours_tc": "約 06:00 - 00:30（港鐵服務時間）",
+    "Accessible": true,
+    "Baby_care": true,
+    "Remarks_tc": "設無障礙洗手間及育嬰室，環境新淨"
+  },
+  {
+    "Name_tc": "港鐵海怡半島站洗手間",
+    "Line_tc": "南港島綫",
+    "District_tc": "南區",
+    "Gate_area": "閘內",
+    "Location_tc": "大堂（閘內，近A/B出口方向）",
+    "Address_tc": "鴨脷洲怡南路（港鐵海怡半島站）",
+    "Latitude": 22.2427,
+    "Longitude": 114.1489,
+    "Opening_hours_tc": "約 06:00 - 00:30（港鐵服務時間）",
+    "Accessible": true,
+    "Baby_care": true,
+    "Remarks_tc": "南港島綫終點站，設育嬰室及無障礙洗手間"
+  },
+  {
+    "Name_tc": "港鐵尖沙咀站洗手間",
+    "Line_tc": "荃灣綫",
+    "District_tc": "油尖旺區",
+    "Gate_area": "閘內",
+    "Location_tc": "大堂（閘內，近A/B出口方向）",
+    "Address_tc": "尖沙咀彌敦道（港鐵尖沙咀站）",
+    "Latitude": 22.2976,
+    "Longitude": 114.1722,
+    "Opening_hours_tc": "約 06:00 - 00:30（港鐵服務時間）",
+    "Accessible": true,
+    "Baby_care": false,
+    "Remarks_tc": "閘內人流極多；未入閘建議行去K11 Art Mall、iSQUARE或尖東站"
+  },
+  {
+    "Name_tc": "港鐵油麻地站洗手間",
+    "Line_tc": "荃灣綫 / 觀塘綫",
+    "District_tc": "油尖旺區",
+    "Gate_area": "閘內",
+    "Location_tc": "大堂（閘內，近A/B出口方向）",
+    "Address_tc": "油麻地彌敦道（港鐵油麻地站）",
+    "Latitude": 22.3133,
+    "Longitude": 114.1706,
+    "Opening_hours_tc": "約 06:00 - 00:30（港鐵服務時間）",
+    "Accessible": true,
+    "Baby_care": false,
+    "Remarks_tc": "位於閘內付費區，轉車應急方便"
+  },
+  {
+    "Name_tc": "港鐵旺角站洗手間",
+    "Line_tc": "荃灣綫 / 觀塘綫",
+    "District_tc": "油尖旺區",
+    "Gate_area": "閘內",
+    "Location_tc": "大堂（閘內，近C/D出口方向）",
+    "Address_tc": "旺角彌敦道／亞皆老街（港鐵旺角站）",
+    "Latitude": 22.3193,
+    "Longitude": 114.1694,
+    "Opening_hours_tc": "約 06:00 - 00:30（港鐵服務時間）",
+    "Accessible": true,
+    "Baby_care": false,
+    "Remarks_tc": "全港最繁忙車站之一，閘內排隊時間較長；閘外可去朗豪坊或T.O.P"
+  },
+  {
+    "Name_tc": "港鐵太子站洗手間",
+    "Line_tc": "荃灣綫 / 觀塘綫",
+    "District_tc": "油尖旺區",
+    "Gate_area": "閘內",
+    "Location_tc": "大堂（閘內，近B/C出口方向）",
+    "Address_tc": "旺角彌敦道／太子道西（港鐵太子站）",
+    "Latitude": 22.3245,
+    "Longitude": 114.1683,
+    "Opening_hours_tc": "約 06:00 - 00:30（港鐵服務時間）",
+    "Accessible": true,
+    "Baby_care": false,
+    "Remarks_tc": "轉車站閘內洗手間；閘外可去始創中心"
+  },
+  {
+    "Name_tc": "港鐵深水埗站洗手間",
+    "Line_tc": "荃灣綫",
+    "District_tc": "深水埗區",
+    "Gate_area": "閘內",
+    "Location_tc": "大堂（閘內，近A/C出口方向）",
+    "Address_tc": "深水埗長沙灣道（港鐵深水埗站）",
+    "Latitude": 22.3307,
+    "Longitude": 114.1622,
+    "Opening_hours_tc": "約 06:00 - 00:30（港鐵服務時間）",
+    "Accessible": true,
+    "Baby_care": false,
+    "Remarks_tc": "位於閘內付費區；閘外可去西九龍中心"
+  },
+  {
+    "Name_tc": "港鐵荔枝角站洗手間",
+    "Line_tc": "荃灣綫",
+    "District_tc": "深水埗區",
+    "Gate_area": "閘內",
+    "Location_tc": "大堂（閘內，近A/B出口方向）",
+    "Address_tc": "荔枝角長沙灣道（港鐵荔枝角站）",
+    "Latitude": 22.3372,
+    "Longitude": 114.1484,
+    "Opening_hours_tc": "約 06:00 - 00:30（港鐵服務時間）",
+    "Accessible": true,
+    "Baby_care": false,
+    "Remarks_tc": "閘內設有洗手間；閘外D2出口直達D2 Place商場"
+  },
+  {
+    "Name_tc": "港鐵美孚站洗手間",
+    "Line_tc": "荃灣綫 / 屯馬綫",
+    "District_tc": "深水埗區",
+    "Gate_area": "閘內",
+    "Location_tc": "屯馬綫大堂（閘內，近D/F出口方向）",
+    "Address_tc": "荔枝角美孚新邨（港鐵美孚站）",
+    "Latitude": 22.3379,
+    "Longitude": 114.1376,
+    "Opening_hours_tc": "約 06:00 - 00:30（港鐵服務時間）",
+    "Accessible": true,
+    "Baby_care": false,
+    "Remarks_tc": "位於屯馬綫大堂閘內，空間較闊落"
+  },
+  {
+    "Name_tc": "港鐵荔景站洗手間",
+    "Line_tc": "荃灣綫 / 東涌綫",
+    "District_tc": "葵青區",
+    "Gate_area": "閘內",
+    "Location_tc": "大堂（閘內，近A/B出口方向）",
+    "Address_tc": "葵涌荔景山路（港鐵荔景站）",
+    "Latitude": 22.3484,
+    "Longitude": 114.1261,
+    "Opening_hours_tc": "約 06:00 - 00:30（港鐵服務時間）",
+    "Accessible": true,
+    "Baby_care": false,
+    "Remarks_tc": "東涌綫與荃灣綫轉車站，閘內設有洗手間"
+  },
+  {
+    "Name_tc": "港鐵葵芳站洗手間",
+    "Line_tc": "荃灣綫",
+    "District_tc": "葵青區",
+    "Gate_area": "閘內",
+    "Location_tc": "大堂（閘內，近A/D出口方向）",
+    "Address_tc": "葵涌葵富路（港鐵葵芳站）",
+    "Latitude": 22.357,
+    "Longitude": 114.1279,
+    "Opening_hours_tc": "約 06:00 - 00:30（港鐵服務時間）",
+    "Accessible": true,
+    "Baby_care": false,
+    "Remarks_tc": "閘內設有洗手間；閘外E出口天橋直達新都會廣場"
+  },
+  {
+    "Name_tc": "港鐵荃灣站洗手間",
+    "Line_tc": "荃灣綫",
+    "District_tc": "荃灣區",
+    "Gate_area": "閘內",
+    "Location_tc": "大堂（閘內，近B/C出口方向）",
+    "Address_tc": "荃灣西樓角路（港鐵荃灣站）",
+    "Latitude": 22.3737,
+    "Longitude": 114.1178,
+    "Opening_hours_tc": "約 06:00 - 00:30（港鐵服務時間）",
+    "Accessible": true,
+    "Baby_care": false,
+    "Remarks_tc": "荃灣綫終點站閘內洗手間；閘外可去綠楊坊或南豐中心"
+  },
+  {
+    "Name_tc": "港鐵黃埔站洗手間",
+    "Line_tc": "觀塘綫",
+    "District_tc": "九龍城區",
+    "Gate_area": "閘內",
+    "Location_tc": "東大堂（閘內，近C/D出口方向）",
+    "Address_tc": "紅磡德民街／船景街（港鐵黃埔站）",
+    "Latitude": 22.3051,
+    "Longitude": 114.1897,
+    "Opening_hours_tc": "約 06:00 - 00:30（港鐵服務時間）",
+    "Accessible": true,
+    "Baby_care": true,
+    "Remarks_tc": "設於東大堂（C/D出口）閘內，西大堂（A/B出口）不設洗手間"
+  },
+  {
+    "Name_tc": "港鐵何文田站洗手間",
+    "Line_tc": "觀塘綫 / 屯馬綫",
+    "District_tc": "九龍城區",
+    "Gate_area": "閘內",
+    "Location_tc": "L2大堂（閘內，近A/B出口方向）",
+    "Address_tc": "何文田忠孝街（港鐵何文田站）",
+    "Latitude": 22.3092,
+    "Longitude": 114.1828,
+    "Opening_hours_tc": "約 06:00 - 00:30（港鐵服務時間）",
+    "Accessible": true,
+    "Baby_care": true,
+    "Remarks_tc": "新式大型轉車站，洗手間寬敞乾淨並設育嬰室"
+  },
+  {
+    "Name_tc": "港鐵九龍塘站洗手間",
+    "Line_tc": "觀塘綫 / 東鐵綫",
+    "District_tc": "九龍城區",
+    "Gate_area": "閘內",
+    "Location_tc": "東鐵綫大堂（閘內，近D/G出口方向）",
+    "Address_tc": "九龍塘多福道／達之路（港鐵九龍塘站）",
+    "Latitude": 22.337,
+    "Longitude": 114.1761,
+    "Opening_hours_tc": "約 06:00 - 00:30（港鐵服務時間）",
+    "Accessible": true,
+    "Baby_care": false,
+    "Remarks_tc": "轉車人流多；閘外C出口直達又一城商場更企理"
+  },
+  {
+    "Name_tc": "港鐵黃大仙站洗手間",
+    "Line_tc": "觀塘綫",
+    "District_tc": "黃大仙區",
+    "Gate_area": "閘內",
+    "Location_tc": "大堂（閘內，近B/C出口方向）",
+    "Address_tc": "黃大仙龍翔道（港鐵黃大仙站）",
+    "Latitude": 22.3417,
+    "Longitude": 114.1939,
+    "Opening_hours_tc": "約 06:00 - 00:30（港鐵服務時間）",
+    "Accessible": true,
+    "Baby_care": false,
+    "Remarks_tc": "閘內設有洗手間；閘外可去黃大仙中心"
+  },
+  {
+    "Name_tc": "港鐵鑽石山站洗手間",
+    "Line_tc": "觀塘綫 / 屯馬綫",
+    "District_tc": "黃大仙區",
+    "Gate_area": "閘內",
+    "Location_tc": "屯馬綫擴建大堂（閘內，近A2/B出口方向）",
+    "Address_tc": "鑽石山龍蟠街（港鐵鑽石山站）",
+    "Latitude": 22.3401,
+    "Longitude": 114.2017,
+    "Opening_hours_tc": "約 06:00 - 00:30（港鐵服務時間）",
+    "Accessible": true,
+    "Baby_care": true,
+    "Remarks_tc": "屯馬綫擴建部分洗手間極新淨並設育嬰室；閘外可去荷里活廣場或啟鑽商場"
+  },
+  {
+    "Name_tc": "港鐵九龍灣站洗手間",
+    "Line_tc": "觀塘綫",
+    "District_tc": "觀塘區",
+    "Gate_area": "閘內",
+    "Location_tc": "大堂（閘內，近A/B出口方向）",
+    "Address_tc": "九龍灣偉業街（港鐵九龍灣站）",
+    "Latitude": 22.3235,
+    "Longitude": 114.2141,
+    "Opening_hours_tc": "約 06:00 - 00:30（港鐵服務時間）",
+    "Accessible": true,
+    "Baby_care": false,
+    "Remarks_tc": "閘內應急方便；未入閘可直達德福廣場"
+  },
+  {
+    "Name_tc": "港鐵觀塘站洗手間",
+    "Line_tc": "觀塘綫",
+    "District_tc": "觀塘區",
+    "Gate_area": "閘內",
+    "Location_tc": "大堂（閘內，近A/D出口方向）",
+    "Address_tc": "觀塘觀塘道（港鐵觀塘站）",
+    "Latitude": 22.3122,
+    "Longitude": 114.2264,
+    "Opening_hours_tc": "約 06:00 - 00:30（港鐵服務時間）",
+    "Accessible": true,
+    "Baby_care": false,
+    "Remarks_tc": "閘內人流較多；閘外A2出口直達apm，或行去YM²裕民坊"
+  },
+  {
+    "Name_tc": "港鐵藍田站洗手間",
+    "Line_tc": "觀塘綫",
+    "District_tc": "觀塘區",
+    "Gate_area": "閘內",
+    "Location_tc": "大堂（閘內，近A/B出口方向）",
+    "Address_tc": "藍田鯉魚門道（港鐵藍田站）",
+    "Latitude": 22.3067,
+    "Longitude": 114.233,
+    "Opening_hours_tc": "約 06:00 - 00:30（港鐵服務時間）",
+    "Accessible": true,
+    "Baby_care": false,
+    "Remarks_tc": "閘內設有洗手間；閘外可去匯景廣場或啟田商場"
+  },
+  {
+    "Name_tc": "港鐵油塘站洗手間",
+    "Line_tc": "觀塘綫 / 將軍澳綫",
+    "District_tc": "觀塘區",
+    "Gate_area": "閘內",
+    "Location_tc": "大堂（閘內，近A/B出口方向）",
+    "Address_tc": "油塘茶果嶺道（港鐵油塘站）",
+    "Latitude": 22.2977,
+    "Longitude": 114.2371,
+    "Opening_hours_tc": "約 06:00 - 00:30（港鐵服務時間）",
+    "Accessible": true,
+    "Baby_care": false,
+    "Remarks_tc": "過海轉車站閘內洗手間；閘外A1出口直達大本型商場"
+  },
+  {
+    "Name_tc": "港鐵調景嶺站洗手間",
+    "Line_tc": "觀塘綫 / 將軍澳綫",
+    "District_tc": "西貢區",
+    "Gate_area": "閘內",
+    "Location_tc": "大堂（閘內，近A/B出口方向）",
+    "Address_tc": "將軍澳景嶺路（港鐵調景嶺站）",
+    "Latitude": 22.3043,
+    "Longitude": 114.2525,
+    "Opening_hours_tc": "約 06:00 - 00:30（港鐵服務時間）",
+    "Accessible": true,
+    "Baby_care": false,
+    "Remarks_tc": "轉車站閘內洗手間；閘外直達都會駅商場"
+  },
+  {
+    "Name_tc": "港鐵將軍澳站洗手間",
+    "Line_tc": "將軍澳綫",
+    "District_tc": "西貢區",
+    "Gate_area": "閘內",
+    "Location_tc": "大堂（閘內，近A/B出口方向）",
+    "Address_tc": "將軍澳唐俊街（港鐵將軍澳站）",
+    "Latitude": 22.3075,
+    "Longitude": 114.26,
+    "Opening_hours_tc": "約 06:00 - 00:30（港鐵服務時間）",
+    "Accessible": true,
+    "Baby_care": false,
+    "Remarks_tc": "閘內設有洗手間；閘外C出口直達PopCorn商場"
+  },
+  {
+    "Name_tc": "港鐵康城站洗手間",
+    "Line_tc": "將軍澳綫",
+    "District_tc": "西貢區",
+    "Gate_area": "閘內",
+    "Location_tc": "大堂（閘內，近B/C出口方向）",
+    "Address_tc": "將軍澳康城路（港鐵康城站）",
+    "Latitude": 22.2958,
+    "Longitude": 114.2689,
+    "Opening_hours_tc": "約 06:00 - 00:30（港鐵服務時間）",
+    "Accessible": true,
+    "Baby_care": true,
+    "Remarks_tc": "環境企理；閘外B出口直達The LOHAS康城商場"
+  },
+  {
+    "Name_tc": "港鐵坑口站洗手間",
+    "Line_tc": "將軍澳綫",
+    "District_tc": "西貢區",
+    "Gate_area": "閘內",
+    "Location_tc": "大堂（閘內，近A/B出口方向）",
+    "Address_tc": "將軍澳培成路（港鐵坑口站）",
+    "Latitude": 22.3158,
+    "Longitude": 114.2644,
+    "Opening_hours_tc": "約 06:00 - 00:30（港鐵服務時間）",
+    "Accessible": true,
+    "Baby_care": false,
+    "Remarks_tc": "閘內設有洗手間；閘外可去東港城或TKO Gateway"
+  },
+  {
+    "Name_tc": "港鐵寶琳站洗手間",
+    "Line_tc": "將軍澳綫",
+    "District_tc": "西貢區",
+    "Gate_area": "閘內",
+    "Location_tc": "大堂（閘內，近A/B出口方向）",
+    "Address_tc": "將軍澳貿業路（港鐵寶琳站）",
+    "Latitude": 22.3225,
+    "Longitude": 114.2581,
+    "Opening_hours_tc": "約 06:00 - 00:30（港鐵服務時間）",
+    "Accessible": true,
+    "Baby_care": false,
+    "Remarks_tc": "將軍澳綫終點站，閘內設有洗手間；閘外直達新都城中心二期"
+  },
+  {
+    "Name_tc": "港鐵香港站洗手間",
+    "Line_tc": "東涌綫 / 機場快綫",
+    "District_tc": "中西區",
+    "Gate_area": "閘內及閘外",
+    "Location_tc": "東涌綫大堂（閘內）及機場快綫大堂／市區預辦登機大堂（閘外）",
+    "Address_tc": "中環港景街1號（港鐵香港站）",
+    "Latitude": 22.2849,
+    "Longitude": 114.1582,
+    "Opening_hours_tc": "約 05:50 - 01:00（港鐵服務時間）",
+    "Accessible": true,
+    "Baby_care": true,
+    "Remarks_tc": "閘內及閘外均設有洗手間，機場快綫層極乾淨少人"
+  },
+  {
+    "Name_tc": "港鐵九龍站洗手間",
+    "Line_tc": "東涌綫 / 機場快綫",
+    "District_tc": "油尖旺區",
+    "Gate_area": "閘內及閘外",
+    "Location_tc": "東涌綫大堂（閘內）及機場快綫大堂（閘外）",
+    "Address_tc": "尖沙咀柯士甸道西1號（港鐵九龍站）",
+    "Latitude": 22.3049,
+    "Longitude": 114.1615,
+    "Opening_hours_tc": "約 05:50 - 01:00（港鐵服務時間）",
+    "Accessible": true,
+    "Baby_care": true,
+    "Remarks_tc": "閘內閘外皆有，極乾淨；上蓋即為圓方ELEMENTS商場"
+  },
+  {
+    "Name_tc": "港鐵奧運站洗手間",
+    "Line_tc": "東涌綫",
+    "District_tc": "油尖旺區",
+    "Gate_area": "閘內",
+    "Location_tc": "大堂（閘內，近A/D出口方向）",
+    "Address_tc": "大角咀深旺道（港鐵奧運站）",
+    "Latitude": 22.3178,
+    "Longitude": 114.1603,
+    "Opening_hours_tc": "約 06:00 - 00:30（港鐵服務時間）",
+    "Accessible": true,
+    "Baby_care": false,
+    "Remarks_tc": "閘內設有洗手間；閘外直達奧海城二期"
+  },
+  {
+    "Name_tc": "港鐵南昌站洗手間",
+    "Line_tc": "東涌綫 / 屯馬綫",
+    "District_tc": "深水埗區",
+    "Gate_area": "閘內",
+    "Location_tc": "大堂（閘內，近A/C出口方向）",
+    "Address_tc": "深水埗深旺道（港鐵南昌站）",
+    "Latitude": 22.3267,
+    "Longitude": 114.1534,
+    "Opening_hours_tc": "約 06:00 - 00:30（港鐵服務時間）",
+    "Accessible": true,
+    "Baby_care": true,
+    "Remarks_tc": "轉車站閘內洗手間；閘外A2出口直達V Walk商場"
+  },
+  {
+    "Name_tc": "港鐵青衣站洗手間",
+    "Line_tc": "東涌綫 / 機場快綫",
+    "District_tc": "葵青區",
+    "Gate_area": "閘內及閘外",
+    "Location_tc": "東涌綫大堂（閘內）及機場快綫大堂（閘外）",
+    "Address_tc": "青衣青敬路33號（港鐵青衣站）",
+    "Latitude": 22.3585,
+    "Longitude": 114.1072,
+    "Opening_hours_tc": "約 05:50 - 01:00（港鐵服務時間）",
+    "Accessible": true,
+    "Baby_care": true,
+    "Remarks_tc": "閘內閘外均設有洗手間，上蓋即為青衣城"
+  },
+  {
+    "Name_tc": "港鐵欣澳站洗手間",
+    "Line_tc": "東涌綫 / 迪士尼綫",
+    "District_tc": "荃灣區",
+    "Gate_area": "閘內",
+    "Location_tc": "大堂（閘內，近A出口方向）",
+    "Address_tc": "大嶼山欣澳道（港鐵欣澳站）",
+    "Latitude": 22.3318,
+    "Longitude": 114.0289,
+    "Opening_hours_tc": "約 06:00 - 00:45（港鐵服務時間）",
+    "Accessible": true,
+    "Baby_care": true,
+    "Remarks_tc": "轉乘迪士尼綫必經，半開放式車站，環境乾淨"
+  },
+  {
+    "Name_tc": "港鐵迪士尼站洗手間",
+    "Line_tc": "迪士尼綫",
+    "District_tc": "荃灣區",
+    "Gate_area": "閘外",
+    "Location_tc": "大堂（閘外，近A出口往香港迪士尼樂園方向）",
+    "Address_tc": "大嶼山竹篙灣神奇道（港鐵迪士尼站）",
+    "Latitude": 22.3155,
+    "Longitude": 114.0451,
+    "Opening_hours_tc": "約 06:15 - 00:45（港鐵服務時間）",
+    "Accessible": true,
+    "Baby_care": true,
+    "Remarks_tc": "位於閘外非付費區，入園前或離園後使用極方便"
+  },
+  {
+    "Name_tc": "港鐵東涌站洗手間",
+    "Line_tc": "東涌綫",
+    "District_tc": "離島區",
+    "Gate_area": "閘內",
+    "Location_tc": "大堂（閘內，近B/C出口方向）",
+    "Address_tc": "東涌慶東街1號（港鐵東涌站）",
+    "Latitude": 22.2891,
+    "Longitude": 113.9415,
+    "Opening_hours_tc": "約 06:00 - 00:45（港鐵服務時間）",
+    "Accessible": true,
+    "Baby_care": false,
+    "Remarks_tc": "閘內設有洗手間；未入閘可去C出口東薈城名店倉或A出口富東廣場"
+  },
+  {
+    "Name_tc": "港鐵機場站洗手間",
+    "Line_tc": "機場快綫",
+    "District_tc": "離島區",
+    "Gate_area": "閘外",
+    "Location_tc": "車站月台及連接一號客運大樓通道（免閘機直出）",
+    "Address_tc": "大嶼山香港國際機場（港鐵機場站）",
+    "Latitude": 22.3159,
+    "Longitude": 113.9365,
+    "Opening_hours_tc": "約 05:50 - 01:00（港鐵服務時間）",
+    "Accessible": true,
+    "Baby_care": true,
+    "Remarks_tc": "機場站不設出入閘機，直通客運大樓洗手間，極乾淨"
+  },
+  {
+    "Name_tc": "港鐵博覽館站洗手間",
+    "Line_tc": "機場快綫",
+    "District_tc": "離島區",
+    "Gate_area": "閘外",
+    "Location_tc": "大堂（閘外，近A/B出口往亞洲國際博覽館方向）",
+    "Address_tc": "大嶼山航展道（港鐵博覽館站）",
+    "Latitude": 22.3216,
+    "Longitude": 113.9412,
+    "Opening_hours_tc": "約 06:00 - 00:45（港鐵服務時間）",
+    "Accessible": true,
+    "Baby_care": true,
+    "Remarks_tc": "位於閘外非付費區，睇演唱會／展覽前後使用方便"
+  },
+  {
+    "Name_tc": "港鐵會展站洗手間",
+    "Line_tc": "東鐵綫",
+    "District_tc": "灣仔區",
+    "Gate_area": "閘內",
+    "Location_tc": "大堂（閘內，近A/B出口方向）",
+    "Address_tc": "灣仔會議道（港鐵會展站）",
+    "Latitude": 22.2816,
+    "Longitude": 114.1753,
+    "Opening_hours_tc": "約 05:50 - 00:45（港鐵服務時間）",
+    "Accessible": true,
+    "Baby_care": true,
+    "Remarks_tc": "東鐵綫過海段全新車站，設施極新淨並設育嬰室"
+  },
+  {
+    "Name_tc": "港鐵紅磡站洗手間",
+    "Line_tc": "東鐵綫 / 屯馬綫",
+    "District_tc": "油尖旺區",
+    "Gate_area": "閘內及閘外",
+    "Location_tc": "大堂（閘內近轉車層；閘外近C出口大堂）",
+    "Address_tc": "紅磡暢運道8號（港鐵紅磡站）",
+    "Latitude": 22.3029,
+    "Longitude": 114.1816,
+    "Opening_hours_tc": "約 05:30 - 00:45（港鐵服務時間）",
+    "Accessible": true,
+    "Baby_care": true,
+    "Remarks_tc": "大型轉車站，閘內及閘外大堂均設有洗手間，新擴建層較乾淨"
+  },
+  {
+    "Name_tc": "港鐵旺角東站洗手間",
+    "Line_tc": "東鐵綫",
+    "District_tc": "油尖旺區",
+    "Gate_area": "閘內",
+    "Location_tc": "大堂（閘內，近B/C出口方向）",
+    "Address_tc": "旺角聯運街（港鐵旺角東站）",
+    "Latitude": 22.3222,
+    "Longitude": 114.1728,
+    "Opening_hours_tc": "約 05:30 - 00:45（港鐵服務時間）",
+    "Accessible": true,
+    "Baby_care": false,
+    "Remarks_tc": "閘內設有洗手間；閘外D出口直達MOKO新世紀廣場"
+  },
+  {
+    "Name_tc": "港鐵大圍站洗手間",
+    "Line_tc": "東鐵綫 / 屯馬綫",
+    "District_tc": "沙田區",
+    "Gate_area": "閘內",
+    "Location_tc": "大堂（閘內，近C/D出口方向）",
+    "Address_tc": "大圍村南道（港鐵大圍站）",
+    "Latitude": 22.3731,
+    "Longitude": 114.1786,
+    "Opening_hours_tc": "約 05:30 - 00:45（港鐵服務時間）",
+    "Accessible": true,
+    "Baby_care": true,
+    "Remarks_tc": "大型轉車站，閘內設有洗手間；閘外B出口直達圍方The Wai"
+  },
+  {
+    "Name_tc": "港鐵沙田站洗手間",
+    "Line_tc": "東鐵綫",
+    "District_tc": "沙田區",
+    "Gate_area": "閘內",
+    "Location_tc": "大堂（閘內，近A/B出口方向）",
+    "Address_tc": "沙田車站圍（港鐵沙田站）",
+    "Latitude": 22.3826,
+    "Longitude": 114.1879,
+    "Opening_hours_tc": "約 05:30 - 00:45（港鐵服務時間）",
+    "Accessible": true,
+    "Baby_care": false,
+    "Remarks_tc": "閘內設有洗手間；閘外即為連城廣場及新城市廣場"
+  },
+  {
+    "Name_tc": "港鐵火炭站洗手間",
+    "Line_tc": "東鐵綫",
+    "District_tc": "沙田區",
+    "Gate_area": "閘內",
+    "Location_tc": "南大堂（閘內，近A/B出口方向）",
+    "Address_tc": "火炭樂景街（港鐵火炭站）",
+    "Latitude": 22.3953,
+    "Longitude": 114.1983,
+    "Opening_hours_tc": "約 05:30 - 00:45（港鐵服務時間）",
+    "Accessible": true,
+    "Baby_care": false,
+    "Remarks_tc": "位於閘內付費區"
+  },
+  {
+    "Name_tc": "港鐵大學站洗手間",
+    "Line_tc": "東鐵綫",
+    "District_tc": "沙田區",
+    "Gate_area": "閘內",
+    "Location_tc": "大堂（閘內，近A/C出口方向）",
+    "Address_tc": "沙田澤祥街（港鐵大學站）",
+    "Latitude": 22.4133,
+    "Longitude": 114.2102,
+    "Opening_hours_tc": "約 05:30 - 00:45（港鐵服務時間）",
+    "Accessible": true,
+    "Baby_care": false,
+    "Remarks_tc": "中大及科學園通勤必經，位於閘內付費區"
+  },
+  {
+    "Name_tc": "港鐵大埔墟站洗手間",
+    "Line_tc": "東鐵綫",
+    "District_tc": "大埔區",
+    "Gate_area": "閘內",
+    "Location_tc": "大堂（閘內，近A/B出口方向）",
+    "Address_tc": "大埔雅運路（港鐵大埔墟站）",
+    "Latitude": 22.4446,
+    "Longitude": 114.1705,
+    "Opening_hours_tc": "約 05:30 - 00:45（港鐵服務時間）",
+    "Accessible": true,
+    "Baby_care": false,
+    "Remarks_tc": "閘內設有洗手間；閘外A3出口可去新達廣場"
+  },
+  {
+    "Name_tc": "港鐵太和站洗手間",
+    "Line_tc": "東鐵綫",
+    "District_tc": "大埔區",
+    "Gate_area": "閘內",
+    "Location_tc": "大堂（閘內，近A/B出口方向）",
+    "Address_tc": "大埔太和路（港鐵太和站）",
+    "Latitude": 22.4511,
+    "Longitude": 114.1612,
+    "Opening_hours_tc": "約 05:30 - 00:45（港鐵服務時間）",
+    "Accessible": true,
+    "Baby_care": false,
+    "Remarks_tc": "閘內設有洗手間；閘外直達太和廣場"
+  },
+  {
+    "Name_tc": "港鐵粉嶺站洗手間",
+    "Line_tc": "東鐵綫",
+    "District_tc": "北區",
+    "Gate_area": "閘內",
+    "Location_tc": "大堂（閘內，近A/B出口方向）",
+    "Address_tc": "粉嶺新運路（港鐵粉嶺站）",
+    "Latitude": 22.4921,
+    "Longitude": 114.1387,
+    "Opening_hours_tc": "約 05:30 - 00:45（港鐵服務時間）",
+    "Accessible": true,
+    "Baby_care": false,
+    "Remarks_tc": "閘內設有洗手間；閘外可去粉嶺名都商場"
+  },
+  {
+    "Name_tc": "港鐵上水站洗手間",
+    "Line_tc": "東鐵綫",
+    "District_tc": "北區",
+    "Gate_area": "閘內",
+    "Location_tc": "大堂（閘內，近A/D出口方向）",
+    "Address_tc": "上水新運路（港鐵上水站）",
+    "Latitude": 22.5011,
+    "Longitude": 114.1277,
+    "Opening_hours_tc": "約 05:30 - 00:45（港鐵服務時間）",
+    "Accessible": true,
+    "Baby_care": false,
+    "Remarks_tc": "北上過關前最後一個非禁區站，閘內人流較多；閘外可去上水廣場或彩園廣場"
+  },
+  {
+    "Name_tc": "港鐵羅湖站洗手間",
+    "Line_tc": "東鐵綫",
+    "District_tc": "北區",
+    "Gate_area": "閘內",
+    "Location_tc": "離境及抵港大堂（閘內）",
+    "Address_tc": "羅湖管制站（港鐵羅湖站）",
+    "Latitude": 22.5282,
+    "Longitude": 114.1133,
+    "Opening_hours_tc": "約 06:30 - 00:00（口岸開放時間）",
+    "Accessible": true,
+    "Baby_care": true,
+    "Remarks_tc": "過關專用車站，離境及入境層均有洗手間"
+  },
+  {
+    "Name_tc": "港鐵落馬洲站洗手間",
+    "Line_tc": "東鐵綫",
+    "District_tc": "元朗區",
+    "Gate_area": "閘內及閘外",
+    "Location_tc": "離境及抵港大堂（閘內及口岸大堂）",
+    "Address_tc": "落馬洲支線管制站（港鐵落馬洲站）",
+    "Latitude": 22.5145,
+    "Longitude": 114.0658,
+    "Opening_hours_tc": "約 06:30 - 22:30（口岸開放時間）",
+    "Accessible": true,
+    "Baby_care": true,
+    "Remarks_tc": "福田口岸過關專用站，設施寬敞乾淨"
+  },
+  {
+    "Name_tc": "港鐵屯門站洗手間",
+    "Line_tc": "屯馬綫",
+    "District_tc": "屯門區",
+    "Gate_area": "閘內",
+    "Location_tc": "大堂（閘內，近C/F出口方向）",
+    "Address_tc": "屯門杯渡路（港鐵屯門站）",
+    "Latitude": 22.3953,
+    "Longitude": 113.9731,
+    "Opening_hours_tc": "約 05:45 - 00:45（港鐵服務時間）",
+    "Accessible": true,
+    "Baby_care": false,
+    "Remarks_tc": "屯馬綫起點站，閘內設有洗手間；閘外直達V city商場"
+  },
+  {
+    "Name_tc": "港鐵兆康站洗手間",
+    "Line_tc": "屯馬綫",
+    "District_tc": "屯門區",
+    "Gate_area": "閘內",
+    "Location_tc": "大堂（閘內，近A/E出口方向）",
+    "Address_tc": "屯門青山公路（港鐵兆康站）",
+    "Latitude": 22.4119,
+    "Longitude": 113.9788,
+    "Opening_hours_tc": "約 05:45 - 00:45（港鐵服務時間）",
+    "Accessible": true,
+    "Baby_care": false,
+    "Remarks_tc": "閘內設有洗手間；閘外可去兆康商場"
+  },
+  {
+    "Name_tc": "港鐵天水圍站洗手間",
+    "Line_tc": "屯馬綫",
+    "District_tc": "元朗區",
+    "Gate_area": "閘內",
+    "Location_tc": "大堂（閘內，近B/C出口方向）",
+    "Address_tc": "天水圍屏廈路（港鐵天水圍站）",
+    "Latitude": 22.4481,
+    "Longitude": 114.0049,
+    "Opening_hours_tc": "約 05:45 - 00:45（港鐵服務時間）",
+    "Accessible": true,
+    "Baby_care": false,
+    "Remarks_tc": "閘內設有洗手間；閘外可去天盛商場或天耀廣場"
+  },
+  {
+    "Name_tc": "港鐵朗屏站洗手間",
+    "Line_tc": "屯馬綫",
+    "District_tc": "元朗區",
+    "Gate_area": "閘內",
+    "Location_tc": "大堂（閘內，近B/E出口方向）",
+    "Address_tc": "元朗宏樂街（港鐵朗屏站）",
+    "Latitude": 22.4478,
+    "Longitude": 114.0253,
+    "Opening_hours_tc": "約 05:45 - 00:45（港鐵服務時間）",
+    "Accessible": true,
+    "Baby_care": false,
+    "Remarks_tc": "閘內設有洗手間；閘外可步行至元朗廣場或朗壹廣場"
+  },
+  {
+    "Name_tc": "港鐵元朗站洗手間",
+    "Line_tc": "屯馬綫",
+    "District_tc": "元朗區",
+    "Gate_area": "閘內",
+    "Location_tc": "大堂（閘內，近F/G出口方向）",
+    "Address_tc": "元朗朗日路（港鐵元朗站）",
+    "Latitude": 22.4461,
+    "Longitude": 114.0352,
+    "Opening_hours_tc": "約 05:45 - 00:45（港鐵服務時間）",
+    "Accessible": true,
+    "Baby_care": false,
+    "Remarks_tc": "閘內設有洗手間；閘外直達YOHO MALL形點"
+  },
+  {
+    "Name_tc": "港鐵錦上路站洗手間",
+    "Line_tc": "屯馬綫",
+    "District_tc": "元朗區",
+    "Gate_area": "閘內",
+    "Location_tc": "大堂（閘內，近B/C出口方向）",
+    "Address_tc": "元朗東匯路（港鐵錦上路站）",
+    "Latitude": 22.4348,
+    "Longitude": 114.0634,
+    "Opening_hours_tc": "約 05:45 - 00:45（港鐵服務時間）",
+    "Accessible": true,
+    "Baby_care": false,
+    "Remarks_tc": "去錦田／跳蚤市場必經，閘內空間寬敞"
+  },
+  {
+    "Name_tc": "港鐵荃灣西站洗手間",
+    "Line_tc": "屯馬綫",
+    "District_tc": "荃灣區",
+    "Gate_area": "閘內",
+    "Location_tc": "大堂（閘內，近C/D出口方向）",
+    "Address_tc": "荃灣大河道（港鐵荃灣西站）",
+    "Latitude": 22.3686,
+    "Longitude": 114.1097,
+    "Opening_hours_tc": "約 05:45 - 00:45（港鐵服務時間）",
+    "Accessible": true,
+    "Baby_care": false,
+    "Remarks_tc": "閘內設有洗手間；閘外C出口直達OP Mall海之戀商場及如心廣場"
+  },
+  {
+    "Name_tc": "港鐵柯士甸站洗手間",
+    "Line_tc": "屯馬綫",
+    "District_tc": "油尖旺區",
+    "Gate_area": "閘內",
+    "Location_tc": "大堂（閘內，近B/D出口方向）",
+    "Address_tc": "尖沙咀匯翔道（港鐵柯士甸站）",
+    "Latitude": 22.3049,
+    "Longitude": 114.1665,
+    "Opening_hours_tc": "約 05:45 - 00:45（港鐵服務時間）",
+    "Accessible": true,
+    "Baby_care": true,
+    "Remarks_tc": "連接高鐵西九龍站，洗手間寬敞企理並設育嬰室"
+  },
+  {
+    "Name_tc": "港鐵尖東站洗手間",
+    "Line_tc": "屯馬綫",
+    "District_tc": "油尖旺區",
+    "Gate_area": "閘內",
+    "Location_tc": "大堂（閘內，近J/K出口方向）",
+    "Address_tc": "尖沙咀梳士巴利道（港鐵尖東站）",
+    "Latitude": 22.2955,
+    "Longitude": 114.1753,
+    "Opening_hours_tc": "約 05:45 - 00:45（港鐵服務時間）",
+    "Accessible": true,
+    "Baby_care": false,
+    "Remarks_tc": "人流比尖沙咀站少；閘外J出口直達K11 MUSEA"
+  },
+  {
+    "Name_tc": "港鐵土瓜灣站洗手間",
+    "Line_tc": "屯馬綫",
+    "District_tc": "九龍城區",
+    "Gate_area": "閘內",
+    "Location_tc": "大堂（閘內，近A/D出口方向）",
+    "Address_tc": "土瓜灣馬頭圍道（港鐵土瓜灣站）",
+    "Latitude": 22.3173,
+    "Longitude": 114.1874,
+    "Opening_hours_tc": "約 05:45 - 00:45（港鐵服務時間）",
+    "Accessible": true,
+    "Baby_care": true,
+    "Remarks_tc": "屯馬綫新車站，洗手間簇新企理並設育嬰室"
+  },
+  {
+    "Name_tc": "港鐵宋皇臺站洗手間",
+    "Line_tc": "屯馬綫",
+    "District_tc": "九龍城區",
+    "Gate_area": "閘內",
+    "Location_tc": "大堂（閘內，近B/D出口方向）",
+    "Address_tc": "九龍城世運道（港鐵宋皇臺站）",
+    "Latitude": 22.3257,
+    "Longitude": 114.1912,
+    "Opening_hours_tc": "約 05:45 - 00:45（港鐵服務時間）",
+    "Accessible": true,
+    "Baby_care": true,
+    "Remarks_tc": "近九龍城及啟德體育園，新車站洗手間乾淨並設育嬰室"
+  },
+  {
+    "Name_tc": "港鐵啟德站洗手間",
+    "Line_tc": "屯馬綫",
+    "District_tc": "九龍城區",
+    "Gate_area": "閘內",
+    "Location_tc": "大堂（閘內，近A/D出口方向）",
+    "Address_tc": "啟德協調道（港鐵啟德站）",
+    "Latitude": 22.3303,
+    "Longitude": 114.1997,
+    "Opening_hours_tc": "約 05:45 - 00:45（港鐵服務時間）",
+    "Accessible": true,
+    "Baby_care": true,
+    "Remarks_tc": "新車站洗手間極乾淨並設育嬰室；閘外C出口直達AIRSIDE"
+  },
+  {
+    "Name_tc": "港鐵顯徑站洗手間",
+    "Line_tc": "屯馬綫",
+    "District_tc": "沙田區",
+    "Gate_area": "閘內",
+    "Location_tc": "大堂（閘內，近A出口方向）",
+    "Address_tc": "大圍車公廟路（港鐵顯徑站）",
+    "Latitude": 22.3636,
+    "Longitude": 114.1707,
+    "Opening_hours_tc": "約 05:45 - 00:45（港鐵服務時間）",
+    "Accessible": true,
+    "Baby_care": true,
+    "Remarks_tc": "屯馬綫新車站，乾淨少人並設育嬰室"
+  },
+  {
+    "Name_tc": "港鐵車公廟站洗手間",
+    "Line_tc": "屯馬綫",
+    "District_tc": "沙田區",
+    "Gate_area": "閘外",
+    "Location_tc": "大堂（閘外，近A/B出口方向）",
+    "Address_tc": "沙田車公廟路（港鐵車公廟站）",
+    "Latitude": 22.3749,
+    "Longitude": 114.1862,
+    "Opening_hours_tc": "約 05:45 - 00:45（港鐵服務時間）",
+    "Accessible": true,
+    "Baby_care": false,
+    "Remarks_tc": "位於閘外非付費區，路過或拜車公廟人士免入閘可用"
+  },
+  {
+    "Name_tc": "港鐵沙田圍站洗手間",
+    "Line_tc": "屯馬綫",
+    "District_tc": "沙田區",
+    "Gate_area": "閘外",
+    "Location_tc": "大堂（閘外，近A/B出口方向）",
+    "Address_tc": "沙田沙角街（港鐵沙田圍站）",
+    "Latitude": 22.3771,
+    "Longitude": 114.195,
+    "Opening_hours_tc": "約 05:45 - 00:45（港鐵服務時間）",
+    "Accessible": true,
+    "Baby_care": false,
+    "Remarks_tc": "位於閘外非付費區，街坊免入閘可用"
+  },
+  {
+    "Name_tc": "港鐵第一城站洗手間",
+    "Line_tc": "屯馬綫",
+    "District_tc": "沙田區",
+    "Gate_area": "閘外",
+    "Location_tc": "大堂（閘外，近C/D出口方向）",
+    "Address_tc": "沙田插桅杆街（港鐵第一城站）",
+    "Latitude": 22.3827,
+    "Longitude": 114.2036,
+    "Opening_hours_tc": "約 05:45 - 00:45（港鐵服務時間）",
+    "Accessible": true,
+    "Baby_care": false,
+    "Remarks_tc": "位於閘外非付費區，免入閘可用"
+  },
+  {
+    "Name_tc": "港鐵石門站洗手間",
+    "Line_tc": "屯馬綫",
+    "District_tc": "沙田區",
+    "Gate_area": "閘外",
+    "Location_tc": "大堂（閘外，近A/C出口方向）",
+    "Address_tc": "沙田安明街（港鐵石門站）",
+    "Latitude": 22.3879,
+    "Longitude": 114.2084,
+    "Opening_hours_tc": "約 05:45 - 00:45（港鐵服務時間）",
+    "Accessible": true,
+    "Baby_care": false,
+    "Remarks_tc": "位於閘外非付費區，近京瑞廣場及碩門商場"
+  },
+  {
+    "Name_tc": "港鐵大水坑站洗手間",
+    "Line_tc": "屯馬綫",
+    "District_tc": "沙田區",
+    "Gate_area": "閘外",
+    "Location_tc": "大堂（閘外，近A/B出口方向）",
+    "Address_tc": "馬鞍山恆泰路（港鐵大水坑站）",
+    "Latitude": 22.4088,
+    "Longitude": 114.2231,
+    "Opening_hours_tc": "約 05:45 - 00:45（港鐵服務時間）",
+    "Accessible": true,
+    "Baby_care": false,
+    "Remarks_tc": "位於閘外非付費區，踩單車經吐露港／馬鞍山必知補給點"
+  },
+  {
+    "Name_tc": "港鐵恆安站洗手間",
+    "Line_tc": "屯馬綫",
+    "District_tc": "沙田區",
+    "Gate_area": "閘外",
+    "Location_tc": "大堂（閘外，近A/B出口方向）",
+    "Address_tc": "馬鞍山恆錦街（港鐵恆安站）",
+    "Latitude": 22.4176,
+    "Longitude": 114.2259,
+    "Opening_hours_tc": "約 05:45 - 00:45（港鐵服務時間）",
+    "Accessible": true,
+    "Baby_care": false,
+    "Remarks_tc": "位於閘外非付費區，免入閘可用"
+  },
+  {
+    "Name_tc": "港鐵馬鞍山站洗手間",
+    "Line_tc": "屯馬綫",
+    "District_tc": "沙田區",
+    "Gate_area": "閘外",
+    "Location_tc": "大堂（閘外，近A/B出口方向）",
+    "Address_tc": "馬鞍山西沙路（港鐵馬鞍山站）",
+    "Latitude": 22.4247,
+    "Longitude": 114.2315,
+    "Opening_hours_tc": "約 05:45 - 00:45（港鐵服務時間）",
+    "Accessible": true,
+    "Baby_care": false,
+    "Remarks_tc": "位於閘外非付費區，鄰近MOSTown新港城中心及馬鞍山廣場"
+  },
+  {
+    "Name_tc": "港鐵烏溪沙站洗手間",
+    "Line_tc": "屯馬綫",
+    "District_tc": "沙田區",
+    "Gate_area": "閘外",
+    "Location_tc": "大堂（閘外，近A/B出口方向）",
+    "Address_tc": "馬鞍山西沙路（港鐵烏溪沙站）",
+    "Latitude": 22.429,
+    "Longitude": 114.2438,
+    "Opening_hours_tc": "約 05:45 - 00:45（港鐵服務時間）",
+    "Accessible": true,
+    "Baby_care": false,
+    "Remarks_tc": "屯馬綫終點站，位於閘外非付費區，去烏溪沙沙灘前方便使用"
+  }
+]
