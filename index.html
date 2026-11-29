@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"/>
-    <title>全港廁所攻略地圖｜商場、港鐵站、公廁及康體設施</title>
+    <title>全港廁所攻略地圖｜商場、港鐵站、圖書館、公廁及康體設施</title>
 
     <!-- Leaflet & Plugins -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
@@ -228,6 +228,7 @@
         .chip.active { background: var(--accent); color: #fff; border-color: transparent; box-shadow: 0 4px 12px rgba(0, 113, 227, 0.35); }
         .chip.mall-chip.active { background: var(--mall); box-shadow: 0 4px 12px rgba(225, 29, 72, 0.35); }
         .chip.mtr-chip.active { background: #0891b2; color: #fff; box-shadow: 0 4px 12px rgba(8, 145, 178, 0.35); }
+        .chip.lib-chip.active { background: #0d9488; color: #fff; box-shadow: 0 4px 12px rgba(13, 148, 136, 0.35); }
         .chip.rec-chip.active { background: var(--recommend); color: #111827; box-shadow: 0 4px 12px rgba(245, 158, 11, 0.35); }
         .chip.fav-chip.active { background: #ec4899; color: #fff; box-shadow: 0 4px 12px rgba(236, 72, 153, 0.35); }
         .chip-count { font-size: 0.72rem; opacity: 0.8; font-weight: 600; }
@@ -468,6 +469,8 @@
         .tag-mall { background: var(--mall-soft); color: var(--mall); font-weight: 600; }
         .tag-mtr { background: rgba(8, 145, 178, 0.13); color: #0e7490; font-weight: 600; }
         [data-theme="dark"] .tag-mtr { color: #22d3ee; }
+        .tag-lib { background: rgba(13, 148, 136, 0.13); color: #0f766e; font-weight: 600; }
+        [data-theme="dark"] .tag-lib { color: #2dd4bf; }
         .tag-gate-in { background: rgba(234, 88, 12, 0.13); color: #c2410c; font-weight: 600; }
         [data-theme="dark"] .tag-gate-in { color: #fb923c; }
         .tag-gate-out { background: rgba(16, 185, 129, 0.14); color: #047857; font-weight: 600; }
@@ -785,6 +788,7 @@
             <button class="chip active" data-type="ALL">🌍 全部 <span class="chip-count" id="cnt-ALL"></span></button>
             <button class="chip mall-chip" data-type="商場">🏬 商場 <span class="chip-count" id="cnt-商場"></span></button>
             <button class="chip mtr-chip" data-type="港鐵站">🚇 港鐵站 <span class="chip-count" id="cnt-港鐵站"></span></button>
+            <button class="chip lib-chip" data-type="圖書館">📚 圖書館 <span class="chip-count" id="cnt-圖書館"></span></button>
             <button class="chip rec-chip" data-type="RECOMMEND">🌟 精選推薦 <span class="chip-count" id="cnt-RECOMMEND"></span></button>
             <button class="chip" data-type="公廁">🚽 公廁 <span class="chip-count" id="cnt-公廁"></span></button>
             <button class="chip" data-type="體育館">🏟️ 體育館 <span class="chip-count" id="cnt-體育館"></span></button>
@@ -911,6 +915,7 @@
         const styleConfig = {
             '商場': { color: '#e11d48', icon: '🏬' },
             '港鐵站': { color: '#0891b2', icon: '🚇' },
+            '圖書館': { color: '#0d9488', icon: '📚' },
             '公廁': { color: '#10b981', icon: '🚽' },
             '流動便溺設施': { color: '#f59e0b', icon: '🚚' },
             '社區設施': { color: '#0071e3', icon: '🏛️' },
@@ -1130,6 +1135,7 @@
             const [
                 mallRaw,
                 mtrRaw,
+                libRaw,
                 mallFloorsPatchRaw,
                 osmMallData,
                 xmlText,
@@ -1139,6 +1145,7 @@
             ] = await Promise.all([
                 fetchJsonSafe('malls.json'),
                 fetchJsonSafe('mtr_toilets.json'),
+                fetchJsonSafe('libraries.json'),
                 fetchJsonSafe('mall_floors.json'),
                 fetchJsonSafe('osm_malls.geojson'),
                 fetchTextSafe('toilets.xml'),
@@ -1200,6 +1207,41 @@
                             floor: (item.Location_tc || "").trim() || null,
                             distance: null,
                             isRecommended: checkIsRecommended(nm, "港鐵站", baby, gateArea === "閘內及閘外" || baby),
+                            isCurated: true
+                        });
+                    }
+                });
+            }
+
+            // 引擎 1C：libraries.json（全港康文署公共圖書館 — 支援精選結構與官方 JSON 結構）
+            if (Array.isArray(libRaw)) {
+                libRaw.forEach((item, idx) => {
+                    if (!item) return;
+                    const lat = parseCoordinate(item.Latitude);
+                    const lng = parseCoordinate(item.Longitude);
+                    if (!isNaN(lat) && !isNaN(lng) && lat !== 0 && lng !== 0) {
+                        const nm = (item.Name_tc || item.Name_cn || "未命名圖書館").trim();
+                        const addr = (item.Address_tc || item.Address_cn || "暫無地址").trim();
+                        const dist = (item.District_tc || item.District_cn || "其他").trim();
+                        const facStr = String(item.Facilities_cn || "");
+                        const baby = item.Baby_care === true || item.Baby_care === "設有" || facStr.includes("育嬰") || facStr.includes("嬰兒");
+                        const acc = item.Accessible !== false;
+                        const rawHours = item.Opening_hours_tc || (item.Opening_hours_cn ? item.Opening_hours_cn.replace(/<\/?[^>]+(>|$)/g, "") : "09:00 - 20:00");
+                        const rawRemark = cleanRemark(item.Remarks_tc) || (facStr ? "附設: " + facStr.replace(/<\/?[^>]+(>|$)/g, "").substring(0, 60) + "..." : "");
+                        toiletData.push({
+                            id: 'lib_' + idx,
+                            name: nm,
+                            address: addr,
+                            district: dist,
+                            lat, lng,
+                            accessible: acc,
+                            hours: rawHours,
+                            type: "圖書館",
+                            babyCare: baby,
+                            remarks: rawRemark,
+                            floor: (item.Floors_tc || extractFloor(addr, nm) || "").trim() || null,
+                            distance: null,
+                            isRecommended: checkIsRecommended(nm, "圖書館", baby, item.Recommended === true),
                             isCurated: true
                         });
                     }
@@ -1380,7 +1422,7 @@
         }
 
         function updateCategoryCounts(baseList) {
-            const counts = { ALL: baseList.length, RECOMMEND: 0, FAVORITES: 0, '商場': 0, '港鐵站': 0, '公廁': 0, '體育館': 0, '社區設施': 0, '流動便溺設施': 0 };
+            const counts = { ALL: baseList.length, RECOMMEND: 0, FAVORITES: 0, '商場': 0, '港鐵站': 0, '圖書館': 0, '公廁': 0, '體育館': 0, '社區設施': 0, '流動便溺設施': 0 };
             baseList.forEach(i => {
                 if (i.isRecommended) counts.RECOMMEND++;
                 if (favorites.has(i.id)) counts.FAVORITES++;
@@ -1446,7 +1488,7 @@
             if (item.remarks) infoHtml += `<div class="detail-tip">💡 ${item.remarks}</div>`;
             document.getElementById('detailInfo').innerHTML = infoHtml;
 
-            const typeTagClass = item.type === '商場' ? 'tag-mall' : (item.type === '港鐵站' ? 'tag-mtr' : '');
+            const typeTagClass = item.type === '商場' ? 'tag-mall' : (item.type === '港鐵站' ? 'tag-mtr' : (item.type === '圖書館' ? 'tag-lib' : ''));
             let tagsHtml = `<span class="tag ${typeTagClass}">${item.type}</span>`;
             if (item.gateArea) tagsHtml += renderGateBadge(item.gateArea);
             if (item.district && item.district !== '其他') tagsHtml += `<span class="tag">${item.district}</span>`;
@@ -1550,7 +1592,7 @@
             const markersToAdd = [];
             filteredData.forEach(item => {
                 const cfg = styleConfig[item.type] || { color: '#6b7280', icon: '📍' };
-                const bgColor = item.type === '商場' ? '#e11d48' : (item.type === '港鐵站' ? '#0891b2' : (item.isRecommended ? '#f59e0b' : cfg.color));
+                const bgColor = item.type === '商場' ? '#e11d48' : (item.type === '港鐵站' ? '#0891b2' : (item.type === '圖書館' ? '#0d9488' : (item.isRecommended ? '#f59e0b' : cfg.color)));
                 const icon = L.divIcon({
                     html: `<div class="map-pin ${item.isRecommended ? 'rec' : ''}" style="background:${bgColor};">${cfg.icon}</div>`,
                     className: 'custom-pin-wrap',
@@ -1593,7 +1635,7 @@
                         <div class="card-addr">${item.address}</div>
                         ${item.floor ? `<div class="card-floor">🏢 ${item.floor}</div>` : ''}
                         <div class="card-tags">
-                            <span class="tag ${item.type === '商場' ? 'tag-mall' : (item.type === '港鐵站' ? 'tag-mtr' : '')}">${item.type}</span>
+                            <span class="tag ${item.type === '商場' ? 'tag-mall' : (item.type === '港鐵站' ? 'tag-mtr' : (item.type === '圖書館' ? 'tag-lib' : ''))}">${item.type}</span>
                             ${item.gateArea ? renderGateBadge(item.gateArea) : ''}
                             ${item.district && item.district !== '其他' ? `<span class="tag">${item.district}</span>` : ''}
                             ${item.isRecommended ? `<span class="tag tag-rec">👍 推薦</span>` : ''}
