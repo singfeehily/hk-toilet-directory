@@ -1,3 +1,8 @@
+
+
+
+「JSON」圖示
+mall_floors
 {
   "西寶城": {
     "district": "中西區",
@@ -39,14 +44,16 @@
     "floors": "1樓（記利佐治街主商場）",
     "babyCare": true,
     "accessible": true,
-    "remarks": "銅鑼灣百德新街一帶應急之選，設育嬰室"
+    "remarks": "銅鑼灣百德新街一帶應急之選，設育嬰室",
+    "address": "銅鑼灣記利佐治街11-19號"
   },
   "銅鑼灣廣場": {
     "district": "灣仔區",
     "floors": "一期及二期多層設有",
     "babyCare": false,
     "accessible": true,
-    "remarks": "銅鑼灣站B出口直達，一期高層相對少人"
+    "remarks": "銅鑼灣站B出口直達，一期高層相對少人",
+    "address": "銅鑼灣軒尼詩道489號（一期）/ 駱克道463-483號（二期）"
   },
   "囍匯": {
     "district": "灣仔區",
@@ -60,7 +67,8 @@
     "floors": "1樓、2樓",
     "babyCare": true,
     "accessible": true,
-    "remarks": "灣仔北上班族及睇展覽首選，保養良好"
+    "remarks": "灣仔北上班族及睇展覽首選，保養良好",
+    "address": "灣仔港灣道1號"
   },
   "灣仔電腦城": {
     "district": "灣仔區",
@@ -74,7 +82,8 @@
     "floors": "1樓、2樓",
     "babyCare": false,
     "accessible": true,
-    "remarks": "灣仔莊士敦道，行街應急方便"
+    "remarks": "灣仔莊士敦道，行街應急方便",
+    "address": "灣仔莊士敦道181號"
   },
   "金百利": {
     "district": "灣仔區",
@@ -95,21 +104,24 @@
     "floors": "地庫B3（連接金鐘站通道層）",
     "babyCare": true,
     "accessible": true,
-    "remarks": "極少人極乾淨，比金鐘站附近商場清靜"
+    "remarks": "極少人極乾淨，比金鐘站附近商場清靜",
+    "address": "灣仔皇后大道東1號"
   },
   "小西灣廣場": {
     "district": "東區",
     "floors": "地下、1樓、2樓、3樓",
     "babyCare": true,
     "accessible": true,
-    "remarks": "領展商場，空間寬敞且保養不錯"
+    "remarks": "領展商場，空間寬敞且保養不錯",
+    "address": "柴灣小西灣道10號"
   },
   "藍灣廣場": {
     "district": "東區",
     "floors": "UG、1樓",
     "babyCare": true,
     "accessible": true,
-    "remarks": "小西灣臨海商場，環境企理少人"
+    "remarks": "小西灣臨海商場，環境企理少人",
+    "address": "小西灣小西灣道28號"
   },
   "愛東商場": {
     "district": "東區",
@@ -158,21 +170,24 @@
     "floors": "1樓、2樓、3樓（香港仔中心各期）",
     "babyCare": true,
     "accessible": true,
-    "remarks": "香港仔核心商場，二期及四期較企理"
+    "remarks": "香港仔核心商場，二期及四期較企理",
+    "address": "香港仔南寧街（香港仔中心）"
   },
   "置富南區廣場": {
     "district": "南區",
     "floors": "地下、1樓、2樓",
     "babyCare": true,
     "accessible": true,
-    "remarks": "薄扶林置富花園商場，翻新後乾淨"
+    "remarks": "薄扶林置富花園商場，翻新後乾淨",
+    "address": "薄扶林置富道1-20號"
   },
   "利東商場": {
     "district": "南區",
     "floors": "1樓、2樓、3樓",
     "babyCare": true,
     "accessible": true,
-    "remarks": "港鐵利東站直達，1期2樓較企理"
+    "remarks": "港鐵利東站直達，1期2樓較企理",
+    "address": "鴨脷洲利東邨道5號"
   },
   "海怡東商場": {
     "district": "南區",
@@ -186,14 +201,16 @@
     "floors": "地下、1樓、2樓",
     "babyCare": true,
     "accessible": true,
-    "remarks": "港鐵海怡半島站附近，空間闊落"
+    "remarks": "港鐵海怡半島站附近，空間闊落",
+    "address": "鴨脷洲海怡路12A號"
   },
   "新海怡廣場": {
     "district": "南區",
     "floors": "多層設有（工廈改建Outlet）",
     "babyCare": true,
     "accessible": true,
-    "remarks": "鴨脷洲名牌Outlet，平日少人好乾淨"
+    "remarks": "鴨脷洲名牌Outlet，平日少人好乾淨",
+    "address": "鴨脷洲利榮街2號"
   },
   "The Pulse": {
     "district": "南區",
@@ -207,7 +224,8 @@
     "floors": "地下、1樓",
     "babyCare": false,
     "accessible": true,
-    "remarks": "香港仔華貴邨商場"
+    "remarks": "香港仔華貴邨商場",
+    "address": "香港仔華貴道3號"
   },
   "田灣商場": {
     "district": "南區",
@@ -221,7 +239,8 @@
     "floors": "一期B1、G、L1至L4；二期各層",
     "babyCare": true,
     "accessible": true,
-    "remarks": "尖沙咀彌敦道，一期高層及二期較少人乾淨"
+    "remarks": "尖沙咀彌敦道，一期高層及二期較少人乾淨",
+    "address": "尖沙咀彌敦道132號"
   },
   "1881 Heritage": {
     "district": "油尖旺區",
@@ -249,7 +268,8 @@
     "floors": "B1、2樓、3樓、4樓",
     "babyCare": true,
     "accessible": true,
-    "remarks": "旺角站B4出口直達，3樓及4樓較少人"
+    "remarks": "旺角站B4出口直達，3樓及4樓較少人",
+    "address": "旺角彌敦道700號"
   },
   "始創中心": {
     "district": "油尖旺區",
@@ -277,7 +297,8 @@
     "floors": "地下、1樓",
     "babyCare": false,
     "accessible": true,
-    "remarks": "大角咀旺角西街坊商場"
+    "remarks": "大角咀旺角西街坊商場",
+    "address": "旺角海庭道2號"
   },
   "D2 Place One": {
     "district": "深水埗區",
@@ -305,14 +326,16 @@
     "floors": "地下、1樓（一期及二期）",
     "babyCare": true,
     "accessible": true,
-    "remarks": "大角咀新派商場，環境新淨少人"
+    "remarks": "大角咀新派商場，環境新淨少人",
+    "address": "大角咀利得街11號"
   },
   "南昌薈": {
     "district": "深水埗區",
     "floors": "地下、1樓",
     "babyCare": true,
     "accessible": true,
-    "remarks": "富昌邨翻新商場，近南昌站"
+    "remarks": "富昌邨翻新商場，近南昌站",
+    "address": "深水埗西邨路19號"
   },
   "宇晴匯": {
     "district": "深水埗區",
@@ -340,21 +363,24 @@
     "floors": "地下、1樓",
     "babyCare": false,
     "accessible": true,
-    "remarks": "房委會商場，荔枝角海麗邨"
+    "remarks": "房委會商場，荔枝角海麗邨",
+    "address": "長沙灣深旺道100號"
   },
   "麗閣商場": {
     "district": "深水埗區",
     "floors": "1樓",
     "babyCare": false,
     "accessible": true,
-    "remarks": "民坊翻新商場，近長沙灣站"
+    "remarks": "民坊翻新商場，近長沙灣站",
+    "address": "長沙灣東京街12號"
   },
   "美孚廣場": {
     "district": "深水埗區",
     "floors": "地下、1樓、2樓",
     "babyCare": false,
     "accessible": true,
-    "remarks": "美孚區街坊商場"
+    "remarks": "美孚區街坊商場",
+    "address": "荔枝角美孚新邨第四期"
   },
   "九龍城廣場": {
     "district": "九龍城區",
@@ -382,7 +408,8 @@
     "floors": "A區地下及1樓、B區地下及1樓",
     "babyCare": true,
     "accessible": true,
-    "remarks": "啟德房委會商場，空間寬敞"
+    "remarks": "啟德房委會商場，空間寬敞",
+    "address": "九龍城啟德沐虹街12號"
   },
   "翔龍灣廣場": {
     "district": "九龍城區",
@@ -396,7 +423,8 @@
     "floors": "地下、1樓",
     "babyCare": true,
     "accessible": true,
-    "remarks": "紅磡海逸豪園商場，人流少且乾淨"
+    "remarks": "紅磡海逸豪園商場，人流少且乾淨",
+    "address": "紅磡海逸道8號"
   },
   "紅磡廣場": {
     "district": "九龍城區",
@@ -410,7 +438,8 @@
     "floors": "地下、1樓",
     "babyCare": false,
     "accessible": true,
-    "remarks": "九龍灣啟業邨民坊商場"
+    "remarks": "九龍灣啟業邨民坊商場",
+    "address": "九龍灣啟業道18號"
   },
   "慈雲山中心": {
     "district": "黃大仙區",
@@ -424,7 +453,8 @@
     "floors": "1樓、2樓、3樓",
     "babyCare": true,
     "accessible": true,
-    "remarks": "黃大仙半山領展商場，2樓及3樓較企理"
+    "remarks": "黃大仙半山領展商場，2樓及3樓較企理",
+    "address": "黃大仙竹園道15號"
   },
   "鳳德商場": {
     "district": "黃大仙區",
@@ -438,14 +468,16 @@
     "floors": "地下、1樓",
     "babyCare": false,
     "accessible": true,
-    "remarks": "牛池灣彩雲邨商場"
+    "remarks": "牛池灣彩雲邨商場",
+    "address": "牛池灣清水灣道45號"
   },
   "彩雲商場三期": {
     "district": "黃大仙區",
     "floors": "地下、1樓",
     "babyCare": false,
     "accessible": true,
-    "remarks": "牛池灣彩雲邨商場"
+    "remarks": "牛池灣彩雲邨商場",
+    "address": "牛池灣清水灣道45號"
   },
   "啟鑽商場": {
     "district": "黃大仙區",
@@ -459,7 +491,8 @@
     "floors": "地下、1樓",
     "babyCare": true,
     "accessible": true,
-    "remarks": "港鐵顯徑站旁領展商場"
+    "remarks": "港鐵顯徑站旁領展商場",
+    "address": "大圍車公廟路69號"
   },
   "啟田商場": {
     "district": "觀塘區",
@@ -473,7 +506,8 @@
     "floors": "1樓、2樓",
     "babyCare": true,
     "accessible": true,
-    "remarks": "藍田德田邨屋邨商場，近巴士總站及街市，2樓相對少人"
+    "remarks": "藍田德田邨屋邨商場，近巴士總站及街市，2樓相對少人",
+    "address": "藍田碧雲道223號"
   },
   "平田商場": {
     "district": "觀塘區",
@@ -487,7 +521,8 @@
     "floors": "L3、L5",
     "babyCare": false,
     "accessible": true,
-    "remarks": "港鐵藍田站上蓋，L5商場層人流多，應急極方便"
+    "remarks": "港鐵藍田站上蓋，L5商場層人流多，應急極方便",
+    "address": "藍田匯景道8號"
   },
   "麗港城商場": {
     "district": "觀塘區",
@@ -501,91 +536,104 @@
     "floors": "UG、L1、L2、L3",
     "babyCare": true,
     "accessible": true,
-    "remarks": "觀塘裕民坊全新商場，洗手間極新淨，比apm少人排隊"
+    "remarks": "觀塘裕民坊全新商場，洗手間極新淨，比apm少人排隊",
+    "address": "觀塘協和街33號"
   },
   "淘大商場": {
     "district": "觀塘區",
     "floors": "一期1-2樓、二期1樓、三期1樓",
     "babyCare": true,
     "accessible": true,
-    "remarks": "九龍灣站B出口步行3分鐘，二期戲院附近較好"
+    "remarks": "九龍灣站B出口步行3分鐘，二期戲院附近較好",
+    "address": "九龍灣牛頭角道77號"
   },
   "油麗商場": {
     "district": "觀塘區",
     "floors": "地下、1樓、2樓、3樓",
     "babyCare": true,
     "accessible": true,
-    "remarks": "油塘站附近房委會商場，空間寬敞"
+    "remarks": "油塘站附近房委會商場，空間寬敞",
+    "address": "油塘油塘道9號"
   },
   "鯉魚門廣場": {
     "district": "觀塘區",
     "floors": "地下、1樓、2樓",
     "babyCare": true,
     "accessible": true,
-    "remarks": "油塘領展商場，連通大本型"
+    "remarks": "油塘領展商場，連通大本型",
+    "address": "油塘鯉魚門道80號"
   },
   "秀茂坪商場": {
     "district": "觀塘區",
     "floors": "地下、1樓、2樓、3樓",
     "babyCare": true,
     "accessible": true,
-    "remarks": "領展大型屋邨商場，3樓相對乾淨"
+    "remarks": "領展大型屋邨商場，3樓相對乾淨",
+    "address": "觀塘秀明道101號"
   },
   "樂華商場": {
     "district": "觀塘區",
     "floors": "地下、1樓、2樓",
     "babyCare": false,
     "accessible": true,
-    "remarks": "牛頭角樂華邨領展商場"
+    "remarks": "牛頭角樂華邨領展商場",
+    "address": "牛頭角振華道70號"
   },
   "翠屏(北)商場": {
     "district": "觀塘區",
     "floors": "M2層、1樓",
     "babyCare": false,
     "accessible": true,
-    "remarks": "觀塘翠屏邨商場"
+    "remarks": "觀塘翠屏邨商場",
+    "address": "觀塘翠屏道19號"
   },
   "彩德商場": {
     "district": "觀塘區",
     "floors": "地下、5樓、6樓",
     "babyCare": true,
     "accessible": true,
-    "remarks": "九龍灣彩德邨房委會商場"
+    "remarks": "九龍灣彩德邨房委會商場",
+    "address": "九龍灣彩興路8號"
   },
   "安達商場": {
     "district": "觀塘區",
     "floors": "地下、1樓",
     "babyCare": true,
     "accessible": true,
-    "remarks": "觀塘安達邨較新房委會商場"
+    "remarks": "觀塘安達邨較新房委會商場",
+    "address": "觀塘安翠街3號"
   },
   "順利商場第1期": {
     "district": "觀塘區",
     "floors": "地下、1樓、2樓",
     "babyCare": false,
     "accessible": true,
-    "remarks": "觀塘順利邨商場"
+    "remarks": "觀塘順利邨商場",
+    "address": "觀塘利安道15號"
   },
   "順利商場第2期": {
     "district": "觀塘區",
     "floors": "1樓、2樓",
     "babyCare": false,
     "accessible": true,
-    "remarks": "觀塘順利邨商場"
+    "remarks": "觀塘順利邨商場",
+    "address": "觀塘利安道15號"
   },
   "興田商場": {
     "district": "觀塘區",
     "floors": "地下",
     "babyCare": false,
     "accessible": true,
-    "remarks": "藍田興田邨小型商場"
+    "remarks": "藍田興田邨小型商場",
+    "address": "藍田連德道8號"
   },
   "得寶商場": {
     "district": "觀塘區",
     "floors": "地下、1樓",
     "babyCare": false,
     "accessible": true,
-    "remarks": "九龍灣牛頭角道，鄰近淘大"
+    "remarks": "九龍灣牛頭角道，鄰近淘大",
+    "address": "九龍灣牛頭角道3號"
   },
   "大埔廣場": {
     "district": "大埔區",
@@ -606,21 +654,24 @@
     "floors": "2樓、3樓、4樓",
     "babyCare": true,
     "accessible": true,
-    "remarks": "青衣領展商場，3樓及4樓較企理"
+    "remarks": "青衣領展商場，3樓及4樓較企理",
+    "address": "青衣擔杆山路6號"
   },
   "大窩口商場": {
     "district": "葵青區",
     "floors": "地下、1樓、2樓",
     "babyCare": false,
     "accessible": true,
-    "remarks": "葵涌大窩口邨領展商場"
+    "remarks": "葵涌大窩口邨領展商場",
+    "address": "葵涌大窩口道15號"
   },
   "石籬商場": {
     "district": "葵青區",
     "floors": "一期地下及1樓、二期2樓及3樓",
     "babyCare": true,
     "accessible": true,
-    "remarks": "葵涌石籬邨翻新商場，二期較新淨"
+    "remarks": "葵涌石籬邨翻新商場，二期較新淨",
+    "address": "葵涌圍乪街6號"
   },
   "石蔭商場": {
     "district": "葵青區",
@@ -634,14 +685,16 @@
     "floors": "地下、1樓",
     "babyCare": false,
     "accessible": true,
-    "remarks": "葵涌葵盛東邨商場"
+    "remarks": "葵涌葵盛東邨商場",
+    "address": "葵涌葵盛圍63號"
   },
   "葵芳廣場": {
     "district": "葵青區",
     "floors": "地下、1樓",
     "babyCare": false,
     "accessible": true,
-    "remarks": "葵芳邨房委會商場"
+    "remarks": "葵芳邨房委會商場",
+    "address": "葵涌興芳路177號"
   },
   "香港佛羅倫斯小鎮": {
     "district": "葵青區",
@@ -655,7 +708,8 @@
     "floors": "1樓、2樓、3樓",
     "babyCare": true,
     "accessible": true,
-    "remarks": "青衣站上蓋新翼，洗手間新淨寬敞"
+    "remarks": "青衣站上蓋新翼，洗手間新淨寬敞",
+    "address": "青衣青敬路31-33號"
   },
   "綠楊坊": {
     "district": "荃灣區",
@@ -669,7 +723,8 @@
     "floors": "一期1-2樓、二期G-2樓",
     "babyCare": true,
     "accessible": true,
-    "remarks": "荃灣市中心，二期千色店內洗手間較企理"
+    "remarks": "荃灣市中心，二期千色店內洗手間較企理",
+    "address": "荃灣眾安街68號（一期）/ 青山公路荃灣段135-243號（二期）"
   },
   "南豐中心": {
     "district": "荃灣區",
@@ -690,14 +745,16 @@
     "floors": "1樓至8樓（多層設有）",
     "babyCare": true,
     "accessible": true,
-    "remarks": "荃灣愉景新城對面，IKEA樓層人流較多，高層較靜"
+    "remarks": "荃灣愉景新城對面，IKEA樓層人流較多，高層較靜",
+    "address": "荃灣青山公路荃灣段388號"
   },
   "悅來坊": {
     "district": "荃灣區",
     "floors": "B2、B3",
     "babyCare": true,
     "accessible": true,
-    "remarks": "大窩口站附近，商場B2及B3較乾淨"
+    "remarks": "大窩口站附近，商場B2及B3較乾淨",
+    "address": "荃灣荃華街3號"
   },
   "荃錦中心": {
     "district": "荃灣區",
@@ -711,14 +768,16 @@
     "floors": "地下、1樓",
     "babyCare": false,
     "accessible": true,
-    "remarks": "荃灣石圍角邨民坊商場"
+    "remarks": "荃灣石圍角邨民坊商場",
+    "address": "荃灣石圍角路3號"
   },
   "梨木樹商場": {
     "district": "荃灣區",
     "floors": "地下、1樓",
     "babyCare": false,
     "accessible": true,
-    "remarks": "荃灣梨木樹邨房委會商場"
+    "remarks": "荃灣梨木樹邨房委會商場",
+    "address": "葵涌和宜合道389號"
   },
   "Plaza 88": {
     "district": "荃灣區",
@@ -760,7 +819,8 @@
     "floors": "地下、1樓",
     "babyCare": true,
     "accessible": true,
-    "remarks": "屯門掃管笏臨海商場，環境舒服乾淨"
+    "remarks": "屯門掃管笏臨海商場，環境舒服乾淨",
+    "address": "屯門青山公路青山灣段1號"
   },
   "大興商場": {
     "district": "屯門區",
@@ -774,28 +834,32 @@
     "floors": "1樓、2樓",
     "babyCare": false,
     "accessible": true,
-    "remarks": "屯門嶺南大學附近領展商場"
+    "remarks": "屯門嶺南大學附近領展商場",
+    "address": "屯門屯貴路9號"
   },
   "兆康商場": {
     "district": "屯門區",
     "floors": "1樓、2樓",
     "babyCare": false,
     "accessible": true,
-    "remarks": "港鐵兆康站旁領展商場"
+    "remarks": "港鐵兆康站旁領展商場",
+    "address": "屯門兆康路2-22號"
   },
   "海趣坊": {
     "district": "屯門區",
     "floors": "地下",
     "babyCare": false,
     "accessible": true,
-    "remarks": "屯門碼頭輕鐵總站旁"
+    "remarks": "屯門碼頭輕鐵總站旁",
+    "address": "屯門湖翠路168-236號"
   },
   "錦薈坊": {
     "district": "屯門區",
     "floors": "2樓、3樓",
     "babyCare": false,
     "accessible": true,
-    "remarks": "屯門市中心，鄰近屯門市廣場"
+    "remarks": "屯門市中心，鄰近屯門市廣場",
+    "address": "屯門屯隆街1號"
   },
   "Novo Walk": {
     "district": "屯門區",
@@ -837,21 +901,24 @@
     "floors": "地下、1樓",
     "babyCare": true,
     "accessible": true,
-    "remarks": "港鐵天水圍站對面領展商場"
+    "remarks": "港鐵天水圍站對面領展商場",
+    "address": "天水圍天湖路2號"
   },
   "天瑞商場": {
     "district": "元朗區",
     "floors": "地下、1樓",
     "babyCare": false,
     "accessible": true,
-    "remarks": "天水圍天瑞邨領展商場"
+    "remarks": "天水圍天瑞邨領展商場",
+    "address": "天水圍天瑞路9號"
   },
   "天盛商場": {
     "district": "元朗區",
     "floors": "地下、1樓",
     "babyCare": true,
     "accessible": true,
-    "remarks": "天水圍站旁，鄰近天盛街市"
+    "remarks": "天水圍站旁，鄰近天盛街市",
+    "address": "天水圍天靖街3號"
   },
   "天澤商場": {
     "district": "元朗區",
@@ -865,7 +932,8 @@
     "floors": "1樓、2樓",
     "babyCare": false,
     "accessible": false,
-    "remarks": "天水圍街坊商場，人流較多"
+    "remarks": "天水圍街坊商場，人流較多",
+    "address": "天水圍天湖路1號"
   },
   "朗壹廣場": {
     "district": "元朗區",
@@ -907,7 +975,8 @@
     "floors": "UG",
     "babyCare": false,
     "accessible": true,
-    "remarks": "粉嶺南街坊商場"
+    "remarks": "粉嶺南街坊商場",
+    "address": "粉嶺百和路88號"
   },
   "牽晴間購物廣場": {
     "district": "北區",
@@ -921,28 +990,32 @@
     "floors": "地下、1樓",
     "babyCare": true,
     "accessible": true,
-    "remarks": "粉嶺皇后山全新房委會商場，設施簇新"
+    "remarks": "粉嶺皇后山全新房委會商場，設施簇新",
+    "address": "粉嶺龍馬路66號"
   },
   "華明商場": {
     "district": "北區",
     "floors": "地下、1樓",
     "babyCare": false,
     "accessible": true,
-    "remarks": "粉嶺華明邨領展商場"
+    "remarks": "粉嶺華明邨領展商場",
+    "address": "粉嶺華明路21號"
   },
   "祥華商場": {
     "district": "北區",
     "floors": "1樓、2樓",
     "babyCare": false,
     "accessible": true,
-    "remarks": "粉嶺祥華邨領展商場"
+    "remarks": "粉嶺祥華邨領展商場",
+    "address": "粉嶺新運路38號"
   },
   "清河商場": {
     "district": "北區",
     "floors": "地下",
     "babyCare": false,
     "accessible": true,
-    "remarks": "上水清河邨房委會商場"
+    "remarks": "上水清河邨房委會商場",
+    "address": "上水清曉路5號"
   },
   "太和廣場": {
     "district": "大埔區",
@@ -956,21 +1029,24 @@
     "floors": "地下、1樓",
     "babyCare": true,
     "accessible": true,
-    "remarks": "大埔大元邨領展商場"
+    "remarks": "大埔大元邨領展商場",
+    "address": "大埔汀角路10號"
   },
   "富善商場": {
     "district": "大埔區",
     "floors": "地下、1樓",
     "babyCare": true,
     "accessible": true,
-    "remarks": "大埔富善邨領展商場"
+    "remarks": "大埔富善邨領展商場",
+    "address": "大埔安埔路12號"
   },
   "廣福商場": {
     "district": "大埔區",
     "floors": "平台層",
     "babyCare": false,
     "accessible": true,
-    "remarks": "大埔廣福邨領展商場"
+    "remarks": "大埔廣福邨領展商場",
+    "address": "大埔寶湖道28號"
   },
   "富蝶商場": {
     "district": "大埔區",
@@ -998,14 +1074,16 @@
     "floors": "1樓、2樓、6樓",
     "babyCare": false,
     "accessible": true,
-    "remarks": "港鐵沙田站上蓋，出入極方便"
+    "remarks": "港鐵沙田站上蓋，出入極方便",
+    "address": "沙田車站圍1號"
   },
   "置富第一城": {
     "district": "沙田區",
     "floors": "地下、1樓（第一城中心及銀城商場）",
     "babyCare": true,
     "accessible": true,
-    "remarks": "第一城站旁，翻新後環境企理"
+    "remarks": "第一城站旁，翻新後環境企理",
+    "address": "沙田銀城街1-2號"
   },
   "禾輋廣場": {
     "district": "沙田區",
@@ -1019,7 +1097,8 @@
     "floors": "1樓、2樓",
     "babyCare": false,
     "accessible": true,
-    "remarks": "沙田瀝源邨領展商場"
+    "remarks": "沙田瀝源邨領展商場",
+    "address": "沙田瀝源街6號"
   },
   "馬鞍山廣場": {
     "district": "沙田區",
@@ -1040,42 +1119,48 @@
     "floors": "1樓、2樓",
     "babyCare": true,
     "accessible": true,
-    "remarks": "馬鞍山領展商場"
+    "remarks": "馬鞍山領展商場",
+    "address": "馬鞍山西沙路632號"
   },
   "恆安商場": {
     "district": "沙田區",
     "floors": "2樓、3樓",
     "babyCare": false,
     "accessible": true,
-    "remarks": "馬鞍山恆安站旁領展商場"
+    "remarks": "馬鞍山恆安站旁領展商場",
+    "address": "馬鞍山恆錦街1號"
   },
   "耀安商場": {
     "district": "沙田區",
     "floors": "地下、1樓",
     "babyCare": false,
     "accessible": true,
-    "remarks": "馬鞍山耀安邨商場"
+    "remarks": "馬鞍山耀安邨商場",
+    "address": "馬鞍山恆康街2號"
   },
   "水泉澳廣場": {
     "district": "沙田區",
     "floors": "地下、1樓、2樓",
     "babyCare": true,
     "accessible": true,
-    "remarks": "沙田水泉澳邨房委會商場"
+    "remarks": "沙田水泉澳邨房委會商場",
+    "address": "沙田博泉街1號"
   },
   "碩門商場": {
     "district": "沙田區",
     "floors": "地下、1樓",
     "babyCare": true,
     "accessible": true,
-    "remarks": "石門站旁房委會商場，環境新淨"
+    "remarks": "石門站旁房委會商場，環境新淨",
+    "address": "沙田安睦街18號"
   },
   "西沙GO PARK": {
     "district": "沙田區",
     "floors": "地下、1樓（多個區域設有）",
     "babyCare": true,
     "accessible": true,
-    "remarks": "新鴻基全新大型運動商業地標，設施頂級"
+    "remarks": "新鴻基全新大型運動商業地標，設施頂級",
+    "address": "大埔海映路9號"
   },
   "迎海薈": {
     "district": "沙田區",
@@ -1096,21 +1181,24 @@
     "floors": "1樓、2樓",
     "babyCare": false,
     "accessible": true,
-    "remarks": "大圍美林邨領展商場"
+    "remarks": "大圍美林邨領展商場",
+    "address": "大圍美田路30號"
   },
   "將軍澳中心": {
     "district": "西貢區",
     "floors": "地下、1樓",
     "babyCare": true,
     "accessible": true,
-    "remarks": "新鴻基商場，將軍澳站B2出口步行3分鐘，設施企理"
+    "remarks": "新鴻基商場，將軍澳站B2出口步行3分鐘，設施企理",
+    "address": "將軍澳唐德街9號"
   },
   "將軍澳廣場": {
     "district": "西貢區",
     "floors": "1樓、2樓",
     "babyCare": true,
     "accessible": true,
-    "remarks": "連通PopCorn及將軍澳中心，2樓較靜"
+    "remarks": "連通PopCorn及將軍澳中心，2樓較靜",
+    "address": "將軍澳唐德街1號"
   },
   "新都城中心一期": {
     "district": "西貢區",
@@ -1138,7 +1226,8 @@
     "floors": "地下、1樓、2樓",
     "babyCare": true,
     "accessible": true,
-    "remarks": "坑口站旁領展旗艦商場（原厚德），翻新後極企理"
+    "remarks": "坑口站旁領展旗艦商場（原厚德），翻新後極企理",
+    "address": "將軍澳常寧路2號"
   },
   "TKO Spot": {
     "district": "西貢區",
@@ -1166,35 +1255,40 @@
     "floors": "地下、1樓",
     "babyCare": true,
     "accessible": true,
-    "remarks": "將軍澳南海濱商場，新淨少人"
+    "remarks": "將軍澳南海濱商場，新淨少人",
+    "address": "將軍澳唐俊街28號"
   },
   "Monterey Place": {
     "district": "西貢區",
     "floors": "地下、1樓",
     "babyCare": true,
     "accessible": true,
-    "remarks": "將軍澳南臨海商場，極乾淨"
+    "remarks": "將軍澳南臨海商場，極乾淨",
+    "address": "將軍澳唐俊街23號"
   },
   "翩匯坊": {
     "district": "西貢區",
     "floors": "地下、1樓",
     "babyCare": true,
     "accessible": true,
-    "remarks": "將軍澳南商場，環境新淨"
+    "remarks": "將軍澳南商場，環境新淨",
+    "address": "將軍澳唐俊街21號"
   },
   "天晉滙": {
     "district": "西貢區",
     "floors": "地下、1樓",
     "babyCare": true,
     "accessible": true,
-    "remarks": "將軍澳南PopWalk一期，新淨企理"
+    "remarks": "將軍澳南PopWalk一期，新淨企理",
+    "address": "將軍澳唐俊街12號"
   },
   "寶林商場": {
     "district": "西貢區",
     "floors": "2樓、3樓",
     "babyCare": false,
     "accessible": true,
-    "remarks": "寶琳屋邨商場"
+    "remarks": "寶琳屋邨商場",
+    "address": "將軍澳寶琳北路18號"
   },
   "寶達商場": {
     "district": "觀塘區",
@@ -1208,21 +1302,24 @@
     "floors": "1樓、2樓",
     "babyCare": true,
     "accessible": true,
-    "remarks": "東涌站對面領展商場，比東薈城低層少人"
+    "remarks": "東涌站對面領展商場，比東薈城低層少人",
+    "address": "東涌富東街6號"
   },
   "逸東商場第二期": {
     "district": "離島區",
     "floors": "地下、1樓、2樓",
     "babyCare": true,
     "accessible": true,
-    "remarks": "東涌逸東邨領展商場"
+    "remarks": "東涌逸東邨領展商場",
+    "address": "東涌逸東街8號"
   },
   "昂坪市集": {
     "district": "離島區",
     "floors": "地下（市集內多處設有）",
     "babyCare": true,
     "accessible": true,
-    "remarks": "大嶼山昂坪360纜車站旁，旅遊區保養良好"
+    "remarks": "大嶼山昂坪360纜車站旁，旅遊區保養良好",
+    "address": "大嶼山昂坪路111號"
   },
   "D'Deck": {
     "district": "離島區",
@@ -1236,6 +1333,8 @@
     "floors": "地下、1樓",
     "babyCare": true,
     "accessible": true,
-    "remarks": "愉景灣北面商場，清靜企理"
+    "remarks": "愉景灣北面商場，清靜企理",
+    "address": "大嶼山愉景灣海澄湖畔路92號"
   }
 }
+Locating public restroom data sources in mapping files
