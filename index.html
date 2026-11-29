@@ -460,6 +460,15 @@ index
                 }
             } catch (e) { console.warn("malls.json 讀取跳過或檔案未就位", e); }
 
+            // 🧩 載入商場樓層補丁檔：mall_floors.json
+            let mallFloorsPatch = {};
+            try {
+                const patchResponse = await fetch('mall_floors.json');
+                if (patchResponse.ok) {
+                    mallFloorsPatch = await patchResponse.json();
+                }
+            } catch (e) { console.warn("mall_floors.json 讀取跳過或檔案未就位", e); }
+
             // 🛍️ 引擎 2：osm_malls.geojson（全港屋邨及各區商場完整補充庫）
             try {
                 const osmMallResponse = await fetch('osm_malls.geojson');
@@ -489,10 +498,13 @@ index
                                 addr = street ? (street + (num ? ' ' + num : '')) : '商場公用洗手間（OpenStreetMap 標記）';
                             }
 
-                            const district = inferDistrict(rawName + " " + addr + " " + (props['addr:city'] || ''), center.lat, center.lng);
-                            const accessible = props.wheelchair === "yes" || props['toilets:wheelchair'] === "yes";
-                            const babyCare = props.baby_feeding === "yes" || props.diaper === "yes" || props.changing_table === "yes";
+                            const patch = mallFloorsPatch[rawName] || null;
+                            const district = (patch && patch.district) ? patch.district : inferDistrict(rawName + " " + addr + " " + (props['addr:city'] || ''), center.lat, center.lng);
+                            const accessible = (patch && typeof patch.accessible === 'boolean') ? patch.accessible : (props.wheelchair === "yes" || props['toilets:wheelchair'] === "yes");
+                            const babyCare = (patch && typeof patch.babyCare === 'boolean') ? patch.babyCare : (props.baby_feeding === "yes" || props.diaper === "yes" || props.changing_table === "yes");
                             const hours = props.opening_hours === "24/7" ? "24小時" : (props.opening_hours || "約 07:00 - 23:00（以商場為準）");
+                            const finalFloor = (patch && patch.floors) ? patch.floors : (props.level ? (props.level + " 樓") : null);
+                            const finalRemarks = (patch && patch.remarks) ? patch.remarks : "一般設有商場公用洗手間（實際樓層以現場指示為準）";
 
                             toiletData.push({
                                 id: 'osm_mall_' + (props['@id'] || index),
@@ -505,11 +517,11 @@ index
                                 hours: hours,
                                 type: "商場",
                                 babyCare: babyCare,
-                                remarks: "一般設有商場公用洗手間（實際樓層以現場指示為準）",
-                                floor: props.level ? (props.level + " 樓") : null,
+                                remarks: finalRemarks,
+                                floor: finalFloor,
                                 distance: null,
                                 isRecommended: checkIsRecommended(rawName, "商場", babyCare, false),
-                                isCurated: false
+                                isCurated: Boolean(patch && patch.floors)
                             });
                         });
                     }
@@ -952,4 +964,4 @@ index
     </script>
 </body>
 </html>
-Integrating new shopping center data
+Analyzing mall dataset coverage statistics in Traditional Chinese
